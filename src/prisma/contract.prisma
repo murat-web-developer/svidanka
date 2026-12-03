@@ -1,0 +1,27 @@
+// use prisma-8
+
+model Invitation {
+  id               String    @id @onCreate(cuid(2))
+  guestSlug        String    @unique
+  adminToken       String    @unique
+  question         String
+  theme            String
+  introType        String    @default("none")
+  yesLabel         String    @default("Да!")
+  noLabel          String    @default("Нет")
+  noBehavior       String    @default("runaway")
+  stickerUrl        String?
+  confirmText       String?
+  confirmYesLabel   String    @default("Точно иду!")
+  confirmStickerUrl String?
+  dateOptions       Json
+  activityOptions   Json
+  finalTitle        String    @default("Договорились")
+  finalDescription  String    @default("Встречаемся {Дата} в {Время}. План: {Занятие}")
+  status           String    @default("pending")
+  openedAt         DateTime?
+  noAttempts       Int       @default(0)
+  chosenDate       String?
+  chosenActivity   String?
+  createdAt        DateTime  @default(now()) @onCreate(now())
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <style>
+    .star-dance {
+      transform-origin: 48px 52px;
+      animation: star-sway 2s ease-in-out infinite;
+    }
+    .star-dot {
+      animation: dot-pop 2s ease-in-out infinite;
+    }
+    @keyframes star-sway {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      25% { transform: rotate(0deg) translateY(-6px); }
+      50% { transform: rotate(6deg) translateY(0); }
+      75% { transform: rotate(0deg) translateY(-4px); }
+    }
+    @keyframes dot-pop {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .star-dance, .star-dot { animation: none; }
+    }
+  </style>
+  <g class="star-dance">
+    <path d="M48 16L56.9 34.1L76.9 37L62.4 51.1L65.8 71L48 61.6L30.2 71L33.6 51.1L19.1 37L39.1 34.1L48 16Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round" />
+    <circle cx="42" cy="46" r="2.5" fill="#1C1917" />
+    <circle cx="54" cy="46" r="2.5" fill="#1C1917" />
+    <path d="M44 52C45.6 54.4 50.4 54.4 52 52" stroke="#1C1917" stroke-width="2.4" stroke-linecap="round" />
+    <ellipse cx="37.5" cy="50.5" rx="3" ry="1.8" fill="#F59E0B" />
+    <ellipse cx="58.5" cy="50.5" rx="3" ry="1.8" fill="#F59E0B" />
+  </g>
+  <circle class="star-dot" cx="18" cy="24" r="3" fill="#F25C4D" />
+  <circle class="star-dot" cx="79" cy="24" r="2.5" fill="#F25C4D" />
+  <circle class="star-dot" cx="76" cy="72" r="3" fill="#FBBF24" />
+</svg>
