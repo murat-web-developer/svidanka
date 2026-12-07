@@ -91,6 +91,18 @@ export default async function GuestInvitationPage({
     invitation.confirmStickerUrl && isSafeStickerUrl(invitation.confirmStickerUrl)
       ? invitation.confirmStickerUrl
       : null;
+  const safeDateStickerUrl =
+    invitation.dateStickerUrl === undefined
+      ? "/stickers/yes.gif"
+      : invitation.dateStickerUrl && isSafeStickerUrl(invitation.dateStickerUrl)
+        ? invitation.dateStickerUrl
+        : null;
+  const safeActivityStickerUrl =
+    invitation.activityStickerUrl === undefined
+      ? "/stickers/chill.gif"
+      : invitation.activityStickerUrl && isSafeStickerUrl(invitation.activityStickerUrl)
+        ? invitation.activityStickerUrl
+        : null;
 
   return (
     <GuestInvitation
@@ -102,6 +114,8 @@ export default async function GuestInvitationPage({
       confirmText={invitation.confirmText}
       confirmYesLabel={invitation.confirmYesLabel || DEFAULT_CONFIRM_YES_LABEL}
       confirmStickerUrl={safeConfirmStickerUrl}
+      dateStickerUrl={safeDateStickerUrl}
+      activityStickerUrl={safeActivityStickerUrl}
       theme={toTheme(invitation.theme)}
       noBehavior={toNoBehavior(invitation.noBehavior)}
       stickerUrl={safeStickerUrl}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -33,7 +34,7 @@ const FAQ_ITEMS = [
     id: "no-button",
     question: "А что случится, если всё-таки нажать на «Нет»?",
     answer:
-      "Выбранный тобой сценарий сразу сработает: кнопка отпрыгнет в сторону, уменьшится, окружит себя кнопками «Да» или начнёт отшучиваться.",
+      "Выбранный тобой сценарий сразу сработает: кнопка отпрыгнет в сторону и начнёт отшучиваться, уменьшится или окружит себя кнопками «Да».",
   },
   {
     id: "know-answer",
@@ -65,7 +66,7 @@ export function LandingSections() {
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <h2 className="font-display text-[28px] font-normal leading-[1.12] tracking-tight text-[#2E221F] text-balance sm:text-[36px]">
+            <h2 className="font-display text-[28px] font-normal leading-[1.12] tracking-tight text-[#4A352E] text-balance sm:text-[36px]">
               Как одна ссылка превращает переписку в готовую встречу
             </h2>
           </div>
@@ -80,10 +81,10 @@ export function LandingSections() {
                   <span className="inline-flex h-8 items-center rounded-lg bg-[#FFF0EC] px-2.5 font-mono text-xs font-semibold text-[#E8543E] tabular-nums">
                     {item.step}
                   </span>
-                  <h3 className="mt-4 font-sans text-lg font-semibold tracking-tight text-[#2E221F]">
+                  <h3 className="mt-4 font-sans text-lg font-semibold tracking-tight text-[#4A352E]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 font-sans text-[15px] leading-relaxed text-[#6B5B56]">
+                  <p className="mt-2 font-sans text-[15px] leading-relaxed text-[#85746E]">
                     {item.desc}
                   </p>
                 </div>
@@ -100,7 +101,7 @@ export function LandingSections() {
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <h2 className="font-display text-[28px] font-normal leading-[1.12] tracking-tight text-[#2E221F] text-balance sm:text-[36px]">
+            <h2 className="font-display text-[28px] font-normal leading-[1.12] tracking-tight text-[#4A352E] text-balance sm:text-[36px]">
               Что важно знать перед отправкой
             </h2>
           </div>
@@ -123,11 +124,11 @@ export function LandingSections() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggleFaq(item.id)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-sans text-base font-semibold text-[#2E221F] transition-colors hover:bg-[#FAF7F2]/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#F25C4D] sm:px-6 sm:py-5"
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-sans text-base font-semibold text-[#4A352E] transition-colors hover:bg-[#FAF7F2]/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#F25C4D] sm:px-6 sm:py-5"
                     >
                       <span>{item.question}</span>
                       <ChevronDown
-                        className={`h-5 w-5 shrink-0 text-[#6B5B56] transition-transform duration-200 ${
+                        className={`h-5 w-5 shrink-0 text-[#85746E] transition-transform duration-200 ${
                           isOpen ? "rotate-180 text-[#F25C4D]" : ""
                         }`}
                         strokeWidth={1.75}
@@ -141,7 +142,7 @@ export function LandingSections() {
                       id={panelId}
                       role="region"
                       aria-labelledby={buttonId}
-                      className="border-t border-[#E7E0D8]/70 px-5 pt-3 pb-5 font-sans text-[15px] leading-relaxed text-[#6B5B56] sm:px-6"
+                      className="border-t border-[#E7E0D8]/70 px-5 pt-3 pb-5 font-sans text-[15px] leading-relaxed text-[#85746E] sm:px-6"
                     >
                       {item.answer}
                     </div>
@@ -159,37 +160,35 @@ export function LandingSections() {
           <div className="flex flex-col gap-1.5">
             <Link
               href="/"
-              className="inline-flex w-fit items-center gap-2 font-sans text-base font-semibold tracking-tight text-[#2E221F]"
+              className="inline-flex w-fit items-center gap-2 font-sans text-base font-semibold tracking-tight text-[#4A352E]"
             >
-              <span
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#F25C4D] font-mono text-xs font-semibold text-white"
-                aria-hidden="true"
-              >
-                S
-              </span>
+              <BrandLogo className="h-7 w-7" />
               <span translate="no">Svidanka</span>
             </Link>
-            <p className="font-sans text-xs text-[#6B5B56]">
+            <p className="font-sans text-xs text-[#85746E]">
               Интерактивные приглашения для переписок
             </p>
           </div>
 
           <nav
             aria-label="Ссылки в подвале"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 font-sans text-sm text-[#6B5B56]"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 font-sans text-sm text-[#85746E]"
           >
-            <a href="#how-it-works" className="whitespace-nowrap transition-colors hover:text-[#2E221F]">
+            <a href="#how-it-works" className="whitespace-nowrap transition-colors hover:text-[#4A352E]">
               Как это работает
             </a>
-            <a href="#faq" className="whitespace-nowrap transition-colors hover:text-[#2E221F]">
+            <a href="#faq" className="whitespace-nowrap transition-colors hover:text-[#4A352E]">
               Вопросы
             </a>
+            <Link href="/terms" className="whitespace-nowrap transition-colors hover:text-[#4A352E]">
+              Правила пользования
+            </Link>
           </nav>
 
           <div className="shrink-0">
             <Link
               href="/create"
-              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#2E221F] px-5 font-sans text-sm font-medium text-white transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#6B5B56] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E221F]"
+              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#4A352E] px-5 font-sans text-sm font-medium text-white transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#3E2C26] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A352E]"
             >
               Создать приглашение
               <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />

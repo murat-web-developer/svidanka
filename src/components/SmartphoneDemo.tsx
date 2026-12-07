@@ -22,7 +22,7 @@ import {
 import { StickerBadge, type StickerReaction } from "@/components/StickerBadge";
 import { IntroStage } from "@/components/IntroStage";
 
-export type PreviewStage = "intro" | "question" | "confirm" | "details" | "final";
+export type PreviewStage = "intro" | "question" | "confirm" | "date" | "activity" | "final";
 
 interface SmartphoneDemoProps {
   resetSignal?: number;
@@ -36,6 +36,8 @@ interface SmartphoneDemoProps {
   confirmText?: string | null;
   confirmYesLabel?: string;
   confirmStickerUrl?: string | null;
+  dateStickerUrl?: string | null;
+  activityStickerUrl?: string | null;
   dateOptions?: string[];
   activityOptions?: string[];
   noBehavior?: NoBehavior;
@@ -74,6 +76,8 @@ export function SmartphoneDemo({
   confirmText = null,
   confirmYesLabel = DEFAULT_CONFIRM_YES_LABEL,
   confirmStickerUrl,
+  dateStickerUrl,
+  activityStickerUrl,
   dateOptions,
   activityOptions,
   noBehavior = "runaway",
@@ -87,6 +91,7 @@ export function SmartphoneDemo({
   const yesBtnRef = useRef<HTMLButtonElement>(null);
   const noBtnRef = useRef<HTMLButtonElement>(null);
   const reactionTimerRef = useRef<number | null>(null);
+  const lastAttemptAtRef = useRef<number>(0);
 
   const [demoDateFallback, setDemoDateFallback] = useState<string>("Скоро • 19:00");
   useEffect(() => {
@@ -110,7 +115,6 @@ export function SmartphoneDemo({
   const [introDone, setIntroDone] = useState(introType === "none");
   const [introKey, setIntroKey] = useState(0);
   const [accepted, setAccepted] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const [isEscaped, setIsEscaped] = useState(false);
   const [noAttempts, setNoAttempts] = useState(0);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -136,8 +140,8 @@ export function SmartphoneDemo({
   }, []);
 
   const resetDemo = useCallback(() => {
+    lastAttemptAtRef.current = 0;
     setAccepted(false);
-    setConfirming(false);
     setIsEscaped(false);
     setNoAttempts(0);
     setPos({ x: 0, y: 0 });
@@ -162,8 +166,11 @@ export function SmartphoneDemo({
     setNoAttempts(0);
     setPos({ x: 0, y: 0 });
     setAccepted(false);
-    setConfirming(false);
   }, [noBehavior]);
+
+  useEffect(() => {
+    setAccepted(false);
+  }, [previewStage]);
 
   useEffect(() => {
     if (resolvedDateOptions.length > 0 && !resolvedDateOptions.includes(selectedDate)) {
@@ -182,19 +189,27 @@ export function SmartphoneDemo({
     }
   }, [resolvedActivityOptions, selectedActivity]);
 
+  const canCountAttempt = useCallback(() => {
+    const now = Date.now();
+    if (now - lastAttemptAtRef.current < 350) return false;
+    lastAttemptAtRef.current = now;
+    return true;
+  }, []);
+
   const moveNoButton = useCallback(() => {
     const field = playfieldRef.current;
     const btn = noBtnRef.current;
     if (!field || !btn) return;
+    if (!canCountAttempt()) return;
 
-    const pad = 10;
+    const pad = 12;
     const fieldW = field.clientWidth;
     const fieldH = field.clientHeight;
     const btnW = btn.offsetWidth;
     const btnH = btn.offsetHeight;
 
     const maxX = Math.max(pad, fieldW - btnW - pad);
-    const maxY = Math.max(pad, fieldH - btnH - 34);
+    const maxY = Math.max(pad, fieldH - btnH - Math.max(pad, 34));
 
     const yesEl = yesBtnRef.current;
     let yesBox: { left: number; top: number; right: number; bottom: number } | null = null;
@@ -230,47 +245,78 @@ export function SmartphoneDemo({
       if (!isEscaped || dist > 48) break;
     }
 
+    const clampedX = Math.min(maxX, Math.max(pad, Math.round(nextX)));
+    const clampedY = Math.min(maxY, Math.max(pad, Math.round(nextY)));
+
     setIsEscaped(true);
     setNoAttempts((prev) => prev + 1);
-    setPos({ x: Math.round(nextX), y: Math.round(nextY) });
+    setPos({ x: clampedX, y: clampedY });
     triggerSurprised();
-  }, [isEscaped, pos.x, pos.y, triggerSurprised]);
+  }, [canCountAttempt, isEscaped, pos.x, pos.y, triggerSurprised]);
 
-  const handleSimpleAttempt = () => {
+  const handleSimpleAttempt = useCallback(() => {
+    if (!canCountAttempt()) return;
     setNoAttempts((prev) => prev + 1);
     triggerSurprised();
-  };
+  }, [canCountAttempt, triggerSurprised]);
 
-  const handleNoHover = () => {
-    if (noBehavior === "runaway" || noBehavior === "tease") {
+  const isRunawayMode = noBehavior === "runaway" || noBehavior === "tease";
+
+  const handleNoPointerEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (isRunawayMode && e.pointerType === "mouse") {
       moveNoButton();
     }
   };
 
-  const handleNoPointerDown = (e: React.PointerEvent) => {
-    if (noBehavior === "runaway" || noBehavior === "tease") {
+  const handleNoPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") {
       e.preventDefault();
-      moveNoButton();
+      if (isRunawayMode) {
+        moveNoButton();
+      } else {
+        handleSimpleAttempt();
+      }
     }
   };
 
-  const handleNoClick = (e: React.MouseEvent) => {
+  const handleNoClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    if (noBehavior === "shrink" || noBehavior === "multiply") {
-      handleSimpleAttempt();
-    } else {
-      moveNoButton();
+    if (isRunawayMode) {
+      if (e.detail === 0) {
+        moveNoButton();
+      }
+      return;
     }
+    handleSimpleAttempt();
   };
 
   const handleAccept = () => {
-    if (confirmText && confirmText.trim().length > 0 && !confirming && !accepted) {
-      setConfirming(true);
-      return;
-    }
-    setConfirming(false);
     setAccepted(true);
-    if (!prefersReducedMotion) {
+    if (prefersReducedMotion) return;
+
+    const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
+    if (isDesktop) {
+      confetti({
+        particleCount: 70,
+        angle: 60,
+        spread: 80,
+        origin: { x: 0.12, y: 0.62 },
+        colors: styles.confettiColors,
+      });
+      confetti({
+        particleCount: 90,
+        spread: 120,
+        origin: { x: 0.5, y: 0.55 },
+        colors: styles.confettiColors,
+      });
+      confetti({
+        particleCount: 70,
+        angle: 120,
+        spread: 80,
+        origin: { x: 0.88, y: 0.62 },
+        colors: styles.confettiColors,
+      });
+    } else {
       confetti({
         particleCount: 75,
         spread: 68,
@@ -281,15 +327,31 @@ export function SmartphoneDemo({
   };
 
   const resolvedYesLabel = yesLabel.trim() || "Да!";
-  const resolvedNoLabel =
-    noBehavior === "tease"
-      ? noAttempts === 0
-        ? customNoLabel.trim() || "Нет"
-        : TEASE_PHRASES[noAttempts % TEASE_PHRASES.length]
-      : customNoLabel.trim() || "Нет";
+  const resolvedNoLabel = isRunawayMode
+    ? noAttempts === 0
+      ? customNoLabel.trim() || "Нет"
+      : TEASE_PHRASES[(noAttempts - 1) % TEASE_PHRASES.length]
+    : customNoLabel.trim() || "Нет";
+
+  useEffect(() => {
+    if (!isEscaped) return;
+    const field = playfieldRef.current;
+    const btn = noBtnRef.current;
+    if (!field || !btn) return;
+    const pad = 12;
+    const maxX = Math.max(pad, field.clientWidth - btn.offsetWidth - pad);
+    const maxY = Math.max(pad, field.clientHeight - btn.offsetHeight - Math.max(pad, 34));
+    if (pos.x > maxX || pos.y > maxY || pos.x < pad || pos.y < pad) {
+      setPos({
+        x: Math.min(maxX, Math.max(pad, pos.x)),
+        y: Math.min(maxY, Math.max(pad, pos.y)),
+      });
+    }
+  }, [isEscaped, resolvedNoLabel, pos.x, pos.y]);
 
   const shrinkScale =
-    noBehavior === "shrink" ? Math.max(0.26, 1 - noAttempts * 0.16) : 1;
+    noBehavior === "shrink" ? Math.max(0, 1 - noAttempts * 0.2) : 1;
+  const isNoGone = noBehavior === "shrink" && noAttempts >= 5;
 
   const extraYesCount =
     noBehavior === "multiply" ? Math.min(MULTIPLY_POSITIONS.length, noAttempts) : 0;
@@ -300,16 +362,16 @@ export function SmartphoneDemo({
   const parsedDisplayVibe = parseVibeOption(displayActivity);
 
   const activeScreen: PreviewStage = previewStage
-    ? previewStage === "intro" && introDone
-      ? "question"
-      : previewStage
+    ? accepted
+      ? "final"
+      : previewStage === "intro" && introDone
+        ? "question"
+        : previewStage
     : accepted
       ? "final"
-      : confirming
-        ? "confirm"
-        : !introDone && introType !== "none"
-          ? "intro"
-          : "question";
+      : !introDone && introType !== "none"
+        ? "intro"
+        : "question";
 
   return (
     <div
@@ -399,12 +461,11 @@ export function SmartphoneDemo({
               className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-6 text-center"
             >
               {(confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl) && (
-                <div className="mb-4">
+                <div className="mb-3">
                   <StickerBadge
                     src={confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl}
                     reaction="happy"
                     size="sm"
-                    surfaceClassName={styles.stickerBg}
                   />
                 </div>
               )}
@@ -423,82 +484,111 @@ export function SmartphoneDemo({
             </motion.div>
           )}
 
-          {activeScreen === "details" && (
+          {activeScreen === "date" && (
             <motion.div
-              key="details"
+              key="date"
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
               transition={{ duration: 0.22 }}
               className="relative z-10 flex flex-1 flex-col justify-center px-4 pb-5"
             >
-              <div className={`w-full rounded-3xl border p-3.5 text-left ${styles.playfield}`}>
-                <p className="text-center font-display text-[15px] leading-snug">
-                  Осталось выбрать детали
+              {(dateStickerUrl !== undefined ? dateStickerUrl : "/stickers/yes.gif") && (
+                <div className="mb-2.5 flex justify-center">
+                  <StickerBadge
+                    src={dateStickerUrl !== undefined ? dateStickerUrl : "/stickers/yes.gif"}
+                    reaction="happy"
+                    size="sm"
+                  />
+                </div>
+              )}
+              <div className={`w-full rounded-3xl border p-4 text-left ${styles.playfield}`}>
+                <p className={`flex items-center justify-center gap-1.5 text-center font-display text-[17px] leading-snug`}>
+                  <Calendar className="h-4 w-4 opacity-75" aria-hidden="true" />
+                  Когда встретимся?
                 </p>
 
-                <div className="mt-3 space-y-3">
-                  <div>
-                    <p className={`mb-1.5 flex items-center gap-1 font-sans text-[11px] font-medium ${styles.mutedText}`}>
-                      <Calendar className="h-3 w-3" aria-hidden="true" />
-                      Когда встретимся?
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {resolvedDateOptions.map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => setSelectedDate(d)}
-                          className={`rounded-xl border px-2 py-1 font-sans text-[10px] transition-colors ${
-                            selectedDate === d ? styles.chipActive : styles.chipIdle
-                          }`}
-                        >
-                          {d}
-                        </button>
-                      ))}
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 font-sans text-[10px] ${styles.chipIdle}`}
-                      >
-                        <Plus className="h-2.5 w-2.5" aria-hidden="true" />
-                        Своя дата
-                      </span>
-                    </div>
-                  </div>
-
-                  {resolvedActivityOptions.length > 0 && (
-                    <div>
-                      <p className={`mb-1.5 flex items-center gap-1 font-sans text-[11px] font-medium ${styles.mutedText}`}>
-                        <Sparkles className="h-3 w-3" aria-hidden="true" />
-                        Что по вайбу?
-                      </p>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {resolvedActivityOptions.map((act) => {
-                          const { emoji, label } = parseVibeOption(act);
-                          return (
-                            <button
-                              key={act}
-                              type="button"
-                              onClick={() => setSelectedActivity(act)}
-                              className={`flex min-h-[62px] flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center transition-colors ${
-                                selectedActivity === act ? styles.chipActive : styles.chipIdle
-                              }`}
-                            >
-                              <span className="text-xl leading-none select-none" aria-hidden="true">
-                                {emoji}
-                              </span>
-                              <span className="font-sans text-[10px] leading-tight">
-                                {label}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  {resolvedDateOptions.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setSelectedDate(d)}
+                      className={`rounded-xl border px-2.5 py-1.5 font-sans text-[11px] transition-colors ${
+                        selectedDate === d ? styles.chipActive : styles.chipIdle
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-xl border border-dashed px-2.5 py-1.5 font-sans text-[11px] ${styles.chipIdle}`}
+                  >
+                    <Plus className="h-3 w-3" aria-hidden="true" />
+                    Своя дата
+                  </span>
                 </div>
 
                 <div
-                  className={`mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full font-sans text-xs font-semibold ${styles.yesBtn}`}
+                  className={`mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full font-sans text-xs font-semibold ${styles.yesBtn}`}
+                >
+                  Дальше
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {activeScreen === "activity" && (
+            <motion.div
+              key="activity"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
+              transition={{ duration: 0.22 }}
+              className="relative z-10 flex flex-1 flex-col justify-center px-4 pb-5"
+            >
+              {(activityStickerUrl !== undefined ? activityStickerUrl : "/stickers/chill.gif") && (
+                <div className="mb-2.5 flex justify-center">
+                  <StickerBadge
+                    src={activityStickerUrl !== undefined ? activityStickerUrl : "/stickers/chill.gif"}
+                    reaction="happy"
+                    size="sm"
+                  />
+                </div>
+              )}
+              <div className={`w-full rounded-3xl border p-4 text-left ${styles.playfield}`}>
+                <p className="flex items-center justify-center gap-1.5 text-center font-display text-[17px] leading-snug">
+                  <Sparkles className="h-4 w-4 opacity-75" aria-hidden="true" />
+                  Что по вайбу?
+                </p>
+
+                {resolvedActivityOptions.length > 0 && (
+                  <div className="mt-3 grid grid-cols-2 gap-1.5">
+                    {resolvedActivityOptions.map((act) => {
+                      const { emoji, label } = parseVibeOption(act);
+                      return (
+                        <button
+                          key={act}
+                          type="button"
+                          onClick={() => setSelectedActivity(act)}
+                          className={`flex min-h-[62px] flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center transition-colors ${
+                            selectedActivity === act ? styles.chipActive : styles.chipIdle
+                          }`}
+                        >
+                          <span className="text-xl leading-none select-none" aria-hidden="true">
+                            {emoji}
+                          </span>
+                          <span className="font-sans text-[10px] leading-tight">
+                            {label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div
+                  className={`mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full font-sans text-xs font-semibold ${styles.yesBtn}`}
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   Подтвердить
@@ -516,63 +606,96 @@ export function SmartphoneDemo({
               transition={{ duration: 0.25 }}
               className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-6 text-center"
             >
-              {stickerUrl ? (
-                <div className="mb-4">
-                  <StickerBadge
-                    src={stickerUrl}
-                    reaction="happy"
-                    size="sm"
-                    surfaceClassName={styles.stickerBg}
-                  />
-                </div>
+              {isPreview && accepted && previewStage !== "final" ? (
+                <>
+                  {stickerUrl ? (
+                    <div className="mb-3">
+                      <StickerBadge
+                        src={stickerUrl}
+                        reaction="happy"
+                        size="sm"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border backdrop-blur-md ${styles.playfield}`}
+                    >
+                      <Heart className="h-6 w-6 fill-current" strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+                  )}
+
+                  <p className={`rounded-full px-3 py-1 font-mono text-[10px] font-medium ${styles.badgeBg}`}>
+                    Превью реакции
+                  </p>
+
+                  <h2 className="mt-2.5 font-display text-[19px] font-normal leading-[1.2] tracking-tight break-words">
+                    Так будет выглядеть нажатие на «{resolvedYesLabel}»
+                  </h2>
+
+                  <p className={`mt-2 font-sans text-xs leading-relaxed break-words ${styles.mutedText}`}>
+                    Дальше у гостя откроется экран подтверждения, выбора даты и вайба.
+                  </p>
+                </>
               ) : (
-                <div
-                  className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border backdrop-blur-md ${styles.playfield}`}
-                >
-                  <Heart className="h-7 w-7 fill-current" strokeWidth={1.75} aria-hidden="true" />
-                </div>
+                <>
+                  {stickerUrl ? (
+                    <div className="mb-3">
+                      <StickerBadge
+                        src="/stickers/love.gif"
+                        reaction="happy"
+                        size="sm"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border backdrop-blur-md ${styles.playfield}`}
+                    >
+                      <Heart className="h-6 w-6 fill-current" strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+                  )}
+
+                  <p className={`rounded-full px-3 py-1 font-mono text-[10px] font-medium ${styles.badgeBg}`}>
+                    Ответ принят
+                  </p>
+
+                  <h2 className="mt-2.5 font-display text-[20px] font-normal leading-[1.15] tracking-tight break-words">
+                    {formatFinalText(finalTitle || DEFAULT_FINAL_TITLE, displayDate, displayActivity)}
+                  </h2>
+
+                  <p className={`mt-2 font-sans text-xs leading-relaxed break-words ${styles.mutedText}`}>
+                    {isPreview
+                      ? formatFinalText(
+                          finalDescription || DEFAULT_FINAL_DESCRIPTION,
+                          displayDate,
+                          displayActivity,
+                        )
+                      : "Автор сразу увидит твой ответ и выбранное время на своей странице."}
+                  </p>
+
+                  {/* 2 contrasting rectangular cards */}
+                  <div className="mt-4 grid w-full grid-cols-1 gap-2 text-left">
+                    <div
+                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-sans ${styles.summaryCard}`}
+                    >
+                      <span className="text-base leading-none select-none" aria-hidden="true">
+                        📅
+                      </span>
+                      <span className="text-xs font-semibold leading-tight">{displayDate}</span>
+                    </div>
+
+                    <div
+                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-sans ${styles.summaryCard}`}
+                    >
+                      <span className="text-base leading-none select-none" aria-hidden="true">
+                        {parsedDisplayVibe.emoji}
+                      </span>
+                      <span className="text-xs font-semibold leading-tight">
+                        {parsedDisplayVibe.finalLabel}
+                      </span>
+                    </div>
+                  </div>
+                </>
               )}
-
-              <p className={`rounded-full px-3 py-1 font-mono text-[10px] font-medium ${styles.badgeBg}`}>
-                Ответ принят
-              </p>
-
-              <h2 className="mt-2.5 font-display text-[20px] font-normal leading-[1.15] tracking-tight break-words">
-                {formatFinalText(finalTitle || DEFAULT_FINAL_TITLE, displayDate, displayActivity)}
-              </h2>
-
-              <p className={`mt-2 font-sans text-xs leading-relaxed break-words ${styles.mutedText}`}>
-                {isPreview
-                  ? formatFinalText(
-                      finalDescription || DEFAULT_FINAL_DESCRIPTION,
-                      displayDate,
-                      displayActivity,
-                    )
-                  : "Автор сразу увидит твой ответ и выбранное время на своей странице."}
-              </p>
-
-              {/* 2 contrasting rectangular cards */}
-              <div className="mt-4 grid w-full grid-cols-1 gap-2 text-left">
-                <div
-                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-sans ${styles.summaryCard}`}
-                >
-                  <span className="text-base leading-none select-none" aria-hidden="true">
-                    📅
-                  </span>
-                  <span className="text-xs font-semibold leading-tight">{displayDate}</span>
-                </div>
-
-                <div
-                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-sans ${styles.summaryCard}`}
-                >
-                  <span className="text-base leading-none select-none" aria-hidden="true">
-                    {parsedDisplayVibe.emoji}
-                  </span>
-                  <span className="text-xs font-semibold leading-tight">
-                    {parsedDisplayVibe.finalLabel}
-                  </span>
-                </div>
-              </div>
 
               {!isPreview && (
                 <button
@@ -624,12 +747,11 @@ export function SmartphoneDemo({
 
               {/* Sticker badge */}
               {stickerUrl && (
-                <div className="mt-2.5 flex justify-center sm:mt-3.5">
+                <div className="mt-2 flex justify-center sm:mt-3">
                   <StickerBadge
                     src={stickerUrl}
                     reaction={stickerReaction}
                     size="sm"
-                    surfaceClassName={styles.stickerBg}
                   />
                 </div>
               )}
@@ -643,8 +765,8 @@ export function SmartphoneDemo({
                   {question.trim() || "Напиши свой вопрос..."}
                 </h2>
                 {!isPreview && (
-                  <p className={`mt-1 font-sans text-[11px] leading-snug sm:mt-1.5 sm:text-[12px] ${styles.mutedText}`}>
-                    Попробуй нажать «Нет» — кнопка будет убегать.
+                  <p className={`mt-1 font-sans text-[11px] leading-snug text-balance sm:mt-1.5 sm:text-[12px] ${styles.mutedText}`}>
+                    Попробуй нажать «Нет» — кнопка{"\u00A0"}будет{"\u00A0"}убегать.
                   </p>
                 )}
               </div>
@@ -653,7 +775,7 @@ export function SmartphoneDemo({
               <div
                 ref={playfieldRef}
                 data-testid="demo-playfield"
-                className={`relative mt-3 flex-1 min-h-[144px] rounded-2xl border p-2.5 sm:mt-4 sm:min-h-[168px] sm:p-3 ${styles.playfield}`}
+                className={`relative mt-3 flex-1 min-h-[144px] overflow-hidden rounded-2xl border p-2.5 sm:mt-4 sm:min-h-[168px] sm:p-3 ${styles.playfield}`}
               >
                 {extraYesCount > 0 &&
                   MULTIPLY_POSITIONS.slice(0, extraYesCount).map((p, idx) => (
@@ -682,24 +804,24 @@ export function SmartphoneDemo({
                     {resolvedYesLabel}
                   </button>
 
-                  {!isEscaped && (
+                  {!isEscaped && !isNoGone && (
                     <motion.button
                       ref={noBtnRef}
                       type="button"
                       data-testid="demo-no-btn"
-                      animate={{ scale: shrinkScale }}
+                      animate={{ scale: shrinkScale, opacity: shrinkScale <= 0.1 ? 0 : 1 }}
                       transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                      onMouseEnter={handleNoHover}
+                      onPointerEnter={handleNoPointerEnter}
                       onPointerDown={handleNoPointerDown}
                       onClick={handleNoClick}
-                      className={`relative z-20 inline-flex h-11 min-w-[76px] items-center justify-center rounded-full border px-4 font-sans text-sm font-medium transition-colors select-none ${styles.noBtn}`}
+                      className={`relative z-20 inline-flex h-11 min-w-[76px] max-w-[calc(100%-24px)] items-center justify-center whitespace-nowrap rounded-full border px-4 font-sans text-sm font-medium transition-colors select-none ${styles.noBtn}`}
                     >
                       {resolvedNoLabel}
                     </motion.button>
                   )}
                 </div>
 
-                {isEscaped && (
+                {isEscaped && !isNoGone && (
                   <motion.button
                     ref={noBtnRef}
                     type="button"
@@ -711,11 +833,11 @@ export function SmartphoneDemo({
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 520, damping: 28, mass: 0.7 }
                     }
-                    onMouseEnter={handleNoHover}
+                    onPointerEnter={handleNoPointerEnter}
                     onPointerDown={handleNoPointerDown}
                     onClick={handleNoClick}
                     style={{ position: "absolute", left: 0, top: 0 }}
-                    className={`z-20 inline-flex h-11 min-w-[76px] items-center justify-center rounded-full border px-4 font-sans text-sm font-medium select-none ${styles.noBtn}`}
+                    className={`z-20 inline-flex h-11 min-w-[76px] max-w-[calc(100%-24px)] items-center justify-center whitespace-nowrap rounded-full border px-4 font-sans text-sm font-medium select-none ${styles.noBtn}`}
                   >
                     {resolvedNoLabel}
                   </motion.button>

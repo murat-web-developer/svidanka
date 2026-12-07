@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import confetti from "canvas-confetti";
@@ -30,6 +30,8 @@ interface GuestInvitationProps {
   confirmText: string | null;
   confirmYesLabel?: string;
   confirmStickerUrl?: string | null;
+  dateStickerUrl?: string | null;
+  activityStickerUrl?: string | null;
   theme: InvitationTheme;
   noBehavior: NoBehavior;
   stickerUrl: string | null;
@@ -59,7 +61,7 @@ const PARTICLES = [
   { id: "g5", left: "50%", top: "8%", size: 12, duration: 6.6, delay: 1.6, symbol: "✦" },
 ];
 
-type Step = "intro" | "question" | "confirm" | "details" | "accepted";
+type Step = "intro" | "question" | "confirm" | "date" | "activity" | "accepted";
 
 export function GuestInvitation({
   slug,
@@ -70,6 +72,8 @@ export function GuestInvitation({
   confirmText,
   confirmYesLabel = DEFAULT_CONFIRM_YES_LABEL,
   confirmStickerUrl,
+  dateStickerUrl,
+  activityStickerUrl,
   theme,
   noBehavior,
   stickerUrl,
@@ -88,6 +92,7 @@ export function GuestInvitation({
   const yesBtnRef = useRef<HTMLButtonElement>(null);
   const noBtnRef = useRef<HTMLButtonElement>(null);
   const reactionTimerRef = useRef<number | null>(null);
+  const lastAttemptAtRef = useRef<number>(0);
 
   const isLockedAccepted = initialStatus === "accepted";
   const [step, setStep] = useState<Step>(
@@ -159,19 +164,29 @@ export function GuestInvitation({
     }, 520);
   }, []);
 
+  const canCountAttempt = useCallback(() => {
+    const now = Date.now();
+    if (now - lastAttemptAtRef.current < 350) return false;
+    lastAttemptAtRef.current = now;
+    return true;
+  }, []);
+
   const recordNoAttempt = useCallback(() => {
+    if (!canCountAttempt()) return false;
     setNoAttempts((prev) => prev + 1);
     triggerSurprised();
     fetch(`/api/invitations/${encodeURIComponent(slug)}/no-attempt`, {
       method: "POST",
       keepalive: true,
     }).catch(() => {});
-  }, [slug, triggerSurprised]);
+    return true;
+  }, [canCountAttempt, slug, triggerSurprised]);
 
   const moveNoButton = useCallback(() => {
     const field = playfieldRef.current;
     const btn = noBtnRef.current;
     if (!field || !btn) return;
+    if (!recordNoAttempt()) return;
 
     const pad = 12;
     const fieldW = field.clientWidth;
@@ -195,10 +210,11 @@ export function GuestInvitation({
       };
     }
 
-    let nextX = pad;
-    let nextY = Math.max(pad, maxY - btnH);
+    let bestX = pad;
+    let bestY = pad;
+    let bestScore = -Infinity;
 
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 40; i++) {
       const candidateX = pad + Math.random() * Math.max(0, maxX - pad);
       const candidateY = pad + Math.random() * Math.max(0, maxY - pad);
       const overlapsYes =
@@ -208,39 +224,55 @@ export function GuestInvitation({
         candidateY < yesBox.bottom &&
         candidateY + btnH > yesBox.top;
 
-      if (overlapsYes) continue;
+      const distFromPrev = Math.hypot(candidateX - pos.x, candidateY - pos.y);
+      const score = (overlapsYes ? -10000 : 0) + distFromPrev;
 
-      const dist = Math.hypot(candidateX - pos.x, candidateY - pos.y);
-      nextX = candidateX;
-      nextY = candidateY;
-      if (!isEscaped || dist > 56) break;
+      if (score > bestScore) {
+        bestScore = score;
+        bestX = candidateX;
+        bestY = candidateY;
+      }
+
+      if (!overlapsYes && (!isEscaped || distFromPrev > 64)) {
+        break;
+      }
     }
+
+    const clampedX = Math.min(maxX, Math.max(pad, Math.round(bestX)));
+    const clampedY = Math.min(maxY, Math.max(pad, Math.round(bestY)));
 
     setIsEscaped(true);
-    setPos({ x: Math.round(nextX), y: Math.round(nextY) });
-    recordNoAttempt();
+    setPos({ x: clampedX, y: clampedY });
   }, [isEscaped, pos.x, pos.y, recordNoAttempt]);
 
-  const handleNoMouseEnter = () => {
-    if (noBehavior === "runaway" || noBehavior === "tease") {
+  const isRunawayMode = noBehavior === "runaway" || noBehavior === "tease";
+
+  const handleNoPointerEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (isRunawayMode && e.pointerType === "mouse") {
       moveNoButton();
     }
   };
 
-  const handleNoPointerDown = (e: React.PointerEvent) => {
-    if (noBehavior === "runaway" || noBehavior === "tease") {
+  const handleNoPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") {
       e.preventDefault();
-      moveNoButton();
+      if (isRunawayMode) {
+        moveNoButton();
+      } else {
+        recordNoAttempt();
+      }
     }
   };
 
-  const handleNoClick = (e: React.MouseEvent) => {
+  const handleNoClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    if (noBehavior === "shrink" || noBehavior === "multiply") {
-      recordNoAttempt();
-    } else {
-      moveNoButton();
+    if (isRunawayMode) {
+      if (e.detail === 0) {
+        moveNoButton();
+      }
+      return;
     }
+    recordNoAttempt();
   };
 
   const submitAccept = async (dateVal: string | null, activityVal: string | null) => {
@@ -268,16 +300,21 @@ export function GuestInvitation({
   };
 
   const proceedAfterYes = () => {
-    setStep("details");
+    setStep("date");
+  };
+
+  const handleDateNext = () => {
+    if (vibeTiles.length > 0) {
+      setStep("activity");
+    } else {
+      fireConfetti();
+      void submitAccept(chosenDate, null);
+    }
   };
 
   const handleYesClick = () => {
     setStickerReaction("happy");
     fireConfetti();
-    if (confirmText && confirmText.trim().length > 0) {
-      setStep("confirm");
-      return;
-    }
     proceedAfterYes();
   };
 
@@ -292,12 +329,27 @@ export function GuestInvitation({
   };
 
   const resolvedYesLabel = yesLabel.trim() || "Да!";
-  const noLabel =
-    noBehavior === "tease"
-      ? noAttempts === 0
-        ? customNoLabel.trim() || "Нет"
-        : TEASE_PHRASES[noAttempts % TEASE_PHRASES.length]
-      : customNoLabel.trim() || "Нет";
+  const noLabel = isRunawayMode
+    ? noAttempts === 0
+      ? customNoLabel.trim() || "Нет"
+      : TEASE_PHRASES[(noAttempts - 1) % TEASE_PHRASES.length]
+    : customNoLabel.trim() || "Нет";
+
+  useEffect(() => {
+    if (!isEscaped) return;
+    const field = playfieldRef.current;
+    const btn = noBtnRef.current;
+    if (!field || !btn) return;
+    const pad = 12;
+    const maxX = Math.max(pad, field.clientWidth - btn.offsetWidth - pad);
+    const maxY = Math.max(pad, field.clientHeight - btn.offsetHeight - pad);
+    if (pos.x > maxX || pos.y > maxY || pos.x < pad || pos.y < pad) {
+      setPos({
+        x: Math.min(maxX, Math.max(pad, pos.x)),
+        y: Math.min(maxY, Math.max(pad, pos.y)),
+      });
+    }
+  }, [isEscaped, noLabel, pos.x, pos.y]);
 
   const shrinkScale = noBehavior === "shrink" ? Math.max(0, 1 - noAttempts * 0.2) : 1;
   const isNoGone = noBehavior === "shrink" && noAttempts >= 5;
@@ -381,12 +433,11 @@ export function GuestInvitation({
             </div>
 
             {stickerUrl && (
-              <div className="mb-5 flex justify-center">
+              <div className="mb-4 flex justify-center">
                 <StickerBadge
                   src={stickerUrl}
                   reaction={stickerReaction}
                   size="lg"
-                  surfaceClassName={styles.stickerBg}
                 />
               </div>
             )}
@@ -398,7 +449,7 @@ export function GuestInvitation({
             <div
               ref={playfieldRef}
               data-testid="guest-playfield"
-              className={`relative mt-8 flex min-h-[190px] w-full items-center justify-center rounded-3xl border p-6 sm:min-h-[210px] ${styles.playfield}`}
+              className={`relative mt-7 flex min-h-[264px] w-full items-center justify-center overflow-hidden rounded-3xl border p-6 sm:min-h-[296px] ${styles.playfield}`}
             >
               {Array.from({ length: extraYesCount }).map((_, idx) => (
                 <button
@@ -413,14 +464,14 @@ export function GuestInvitation({
                 </button>
               ))}
 
-              <div className="relative z-20 flex flex-wrap items-center justify-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 <button
                   ref={yesBtnRef}
                   type="button"
                   data-testid="guest-yes-btn"
                   disabled={submitting}
                   onClick={handleYesClick}
-                  className={`min-h-[48px] rounded-full px-8 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60 ${styles.yesBtn}`}
+                  className={`relative z-10 min-h-[54px] rounded-full px-9 py-3.5 font-sans text-lg font-semibold transition-transform hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60 ${styles.yesBtn}`}
                 >
                   {resolvedYesLabel}
                 </button>
@@ -430,7 +481,7 @@ export function GuestInvitation({
                     ref={noBtnRef}
                     type="button"
                     data-testid="guest-no-btn"
-                    onMouseEnter={handleNoMouseEnter}
+                    onPointerEnter={handleNoPointerEnter}
                     onPointerDown={handleNoPointerDown}
                     onClick={handleNoClick}
                     aria-hidden={isNoGone}
@@ -454,7 +505,7 @@ export function GuestInvitation({
                           }
                         : undefined
                     }
-                    className={`min-h-[48px] whitespace-nowrap rounded-full border px-7 py-3 font-sans text-base font-medium transition-colors ${styles.noBtn}`}
+                    className={`relative z-20 min-h-[54px] max-w-[calc(100%-24px)] rounded-full border px-8 py-3.5 text-center font-sans text-lg font-medium leading-tight transition-colors select-none ${styles.noBtn}`}
                   >
                     {noLabel}
                   </motion.button>
@@ -479,12 +530,11 @@ export function GuestInvitation({
             className={`w-full rounded-3xl border p-6 text-center sm:p-8 ${styles.playfield}`}
           >
             {(confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl) && (
-              <div className="mb-4 flex justify-center">
+              <div className="mb-3 flex justify-center">
                 <StickerBadge
                   src={confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl}
                   reaction="happy"
                   size="sm"
-                  surfaceClassName={styles.stickerBg}
                 />
               </div>
             )}
@@ -511,113 +561,149 @@ export function GuestInvitation({
           </motion.div>
         )}
 
-        {activeStep === "details" && (
+        {activeStep === "date" && (
           <motion.div
+            key="date"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
             className={`w-full rounded-3xl border p-6 text-left sm:p-8 ${styles.playfield}`}
           >
             <div className="text-center">
-              {stickerUrl ? (
+              {(dateStickerUrl !== undefined ? dateStickerUrl : "/stickers/yes.gif") ? (
                 <div className="mb-3 flex justify-center">
                   <StickerBadge
-                    src={stickerUrl}
+                    src={dateStickerUrl !== undefined ? dateStickerUrl : "/stickers/yes.gif"}
                     reaction="happy"
                     size="sm"
-                    surfaceClassName={styles.stickerBg}
                   />
                 </div>
               ) : (
                 <div
-                  className={`mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl border ${styles.stickerBg}`}
+                  className={`mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl border ${styles.stickerBg}`}
                 >
-                  <Sparkles className="h-5 w-5 text-[#F25C4D]" aria-hidden="true" />
+                  <Calendar className="h-4 w-4 text-[#F25C4D]" aria-hidden="true" />
                 </div>
               )}
               <h1 className="font-serif text-2xl font-semibold sm:text-3xl">
-                Осталось выбрать детали
+                Когда встретимся?
               </h1>
             </div>
 
-            <div className="mt-6 space-y-6">
-              {/* Date selection + empty custom slot with calendar */}
-              <div>
-                <p className={`mb-2.5 flex items-center gap-1.5 font-sans text-xs font-medium ${styles.mutedText}`}>
-                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Когда встретимся?</span>
-                </p>
-
-                <div className="flex flex-wrap gap-2">
-                  {dateOptions.map((d) => {
-                    const active = chosenDate === d && !calendarOpen;
-                    return (
-                      <button
-                        key={d}
-                        type="button"
-                        data-testid={`date-chip-${d}`}
-                        onClick={() => {
-                          setChosenDate(d);
-                          setCalendarOpen(false);
-                        }}
-                        className={`min-h-[44px] rounded-2xl border px-4 py-2 font-sans text-sm transition-colors ${
-                          active ? styles.chipActive : styles.chipIdle
-                        }`}
-                      >
-                        {d}
-                      </button>
-                    );
-                  })}
-
-                  {/* Empty slot (or selected custom date from calendar) */}
-                  <button
-                    type="button"
-                    data-testid="guest-custom-date-slot"
-                    onClick={() => {
-                      if (customDate && !calendarOpen) {
-                        setChosenDate(customDate);
-                      }
-                      setCalendarOpen((prev) => !prev);
-                    }}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border px-4 py-2 font-sans text-sm transition-colors ${
-                      customDate && chosenDate === customDate && !calendarOpen
-                        ? styles.chipActive
-                        : calendarOpen
-                          ? `${styles.chipActive} border-dashed`
-                          : `${styles.chipIdle} border-dashed`
-                    }`}
-                  >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{customDate ?? "Своя дата"}</span>
-                  </button>
-                </div>
-
-                {calendarOpen && (
-                  <div className="mt-3">
-                    <DateCalendarPicker
-                      variant="guest"
-                      confirmLabel={(slot) => `Выбрать ${slot}`}
-                      onLiveChange={(slot) => {
-                        setCustomDate(slot);
-                        setChosenDate(slot);
-                      }}
-                      onConfirm={(slot) => {
-                        setCustomDate(slot);
-                        setChosenDate(slot);
+            <div className="mt-6">
+              <div className="flex flex-wrap justify-center gap-2">
+                {dateOptions.map((d) => {
+                  const active = chosenDate === d && !calendarOpen;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      data-testid={`date-chip-${d}`}
+                      onClick={() => {
+                        setChosenDate(d);
                         setCalendarOpen(false);
                       }}
-                    />
-                  </div>
-                )}
+                      className={`min-h-[44px] rounded-2xl border px-4 py-2 font-sans text-sm transition-colors ${
+                        active ? styles.chipActive : styles.chipIdle
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  data-testid="guest-custom-date-slot"
+                  onClick={() => {
+                    if (customDate && !calendarOpen) {
+                      setChosenDate(customDate);
+                    }
+                    setCalendarOpen((prev) => !prev);
+                  }}
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border px-4 py-2 font-sans text-sm transition-colors ${
+                    customDate && chosenDate === customDate && !calendarOpen
+                      ? styles.chipActive
+                      : calendarOpen
+                        ? `${styles.chipActive} border-dashed`
+                        : `${styles.chipIdle} border-dashed`
+                  }`}
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{customDate ?? "Своя дата"}</span>
+                </button>
               </div>
 
+              {calendarOpen && (
+                <div className="mt-3">
+                  <DateCalendarPicker
+                    variant="guest"
+                    confirmLabel={(slot) => `Выбрать ${slot}`}
+                    onLiveChange={(slot) => {
+                      setCustomDate(slot);
+                      setChosenDate(slot);
+                    }}
+                    onConfirm={(slot) => {
+                      setCustomDate(slot);
+                      setChosenDate(slot);
+                      setCalendarOpen(false);
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {error && (
+              <p role="alert" className="mt-4 text-center font-sans text-sm opacity-90">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="button"
+              data-testid="guest-date-next-btn"
+              disabled={submitting}
+              onClick={handleDateNext}
+              className={`mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 ${styles.yesBtn}`}
+            >
+              <span>{vibeTiles.length > 0 ? "Дальше" : submitting ? "Сохраняем..." : "Подтвердить"}</span>
+            </button>
+          </motion.div>
+        )}
+
+        {activeStep === "activity" && (
+          <motion.div
+            key="activity"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className={`w-full rounded-3xl border p-6 text-left sm:p-8 ${styles.playfield}`}
+          >
+            <div className="text-center">
+              {(activityStickerUrl !== undefined ? activityStickerUrl : "/stickers/chill.gif") ? (
+                <div className="mb-3 flex justify-center">
+                  <StickerBadge
+                    src={activityStickerUrl !== undefined ? activityStickerUrl : "/stickers/chill.gif"}
+                    reaction="happy"
+                    size="sm"
+                  />
+                </div>
+              ) : (
+                <div
+                  className={`mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl border ${styles.stickerBg}`}
+                >
+                  <Sparkles className="h-4 w-4 text-[#F25C4D]" aria-hidden="true" />
+                </div>
+              )}
+              <h1 className="font-serif text-2xl font-semibold sm:text-3xl">
+                Что по вайбу?
+              </h1>
+            </div>
+
+            <div className="mt-6">
               {/* 2x2 Vibe tiles with dismiss + custom fallback */}
               {vibeTiles.length > 0 && (
                 <div>
-                  <p className={`mb-2.5 flex items-center gap-1.5 font-sans text-xs font-medium ${styles.mutedText}`}>
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Что по вайбу?</span>
-                  </p>
 
                   {visibleVibeTiles.length > 0 ? (
                     <div className="grid grid-cols-2 gap-2.5">
@@ -770,6 +856,15 @@ export function GuestInvitation({
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>{submitting ? "Сохраняем..." : "Подтвердить"}</span>
             </button>
+
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setStep("date")}
+              className={`mt-2.5 inline-flex w-full items-center justify-center py-1.5 font-sans text-xs font-medium transition-opacity hover:opacity-80 ${styles.mutedText}`}
+            >
+              Назад к выбору даты
+            </button>
           </motion.div>
         )}
 
@@ -782,19 +877,18 @@ export function GuestInvitation({
             className={`w-full rounded-3xl border p-7 text-center sm:p-9 ${styles.playfield}`}
           >
             {stickerUrl ? (
-              <div className="mb-4 flex justify-center">
+              <div className="mb-3 flex justify-center">
                 <StickerBadge
-                  src={stickerUrl}
+                  src="/stickers/love.gif"
                   reaction="happy"
                   size="lg"
-                  surfaceClassName={styles.stickerBg}
                 />
               </div>
             ) : (
               <div
-                className={`mx-auto mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl border ${styles.stickerBg}`}
+                className={`mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl border ${styles.stickerBg}`}
               >
-                <Heart className="h-8 w-8 fill-[#F25C4D] text-[#F25C4D]" aria-hidden="true" />
+                <Heart className="h-6 w-6 fill-[#F25C4D] text-[#F25C4D]" aria-hidden="true" />
               </div>
             )}
 
@@ -870,7 +964,7 @@ export function GuestInvitation({
                     className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 font-sans text-xs font-semibold transition-colors ${
                       theme === "soft-pink"
                         ? "bg-[#4C0519] text-white hover:bg-[#881337]"
-                        : "bg-white text-[#1C1917] hover:bg-white/90"
+                        : "bg-white text-[#4A352E] hover:bg-white/90"
                     }`}
                   >
                     {copiedLink ? (

@@ -123,8 +123,8 @@ export function DateCalendarPicker({
     <div
       className={`rounded-2xl border p-4 ${
         isGuest
-          ? "border-[#E7E0D8] bg-white text-[#1C1917] shadow-lg"
-          : "border-[#E7E0D8] bg-[#FAF7F2] text-[#1C1917]"
+          ? "border-[#E7E0D8] bg-white text-[#4A352E] shadow-lg"
+          : "border-[#E7E0D8] bg-[#FAF7F2] text-[#4A352E]"
       }`}
     >
       {/* Month header */}
@@ -134,12 +134,12 @@ export function DateCalendarPicker({
           onClick={goPrevMonth}
           disabled={!canGoPrev}
           aria-label="Предыдущий месяц"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E0D8] bg-white text-[#1C1917] transition-colors hover:border-[#1C1917] disabled:cursor-not-allowed disabled:opacity-35"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E0D8] bg-white text-[#4A352E] transition-colors hover:border-[#4A352E] disabled:cursor-not-allowed disabled:opacity-35"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
-        <span className="font-sans text-sm font-semibold text-[#1C1917]">
+        <span className="font-sans text-sm font-semibold text-[#4A352E]">
           {FULL_MONTHS_NOMINATIVE_RU[viewMonth]} {viewYear}
         </span>
 
@@ -147,7 +147,7 @@ export function DateCalendarPicker({
           type="button"
           onClick={goNextMonth}
           aria-label="Следующий месяц"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E0D8] bg-white text-[#1C1917] transition-colors hover:border-[#1C1917]"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E0D8] bg-white text-[#4A352E] transition-colors hover:border-[#4A352E]"
         >
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
@@ -156,7 +156,7 @@ export function DateCalendarPicker({
       {/* Weekdays */}
       <div className="mb-1.5 grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS_RU.map((wd) => (
-          <span key={wd} className="font-mono text-[11px] font-medium text-[#78716C]">
+          <span key={wd} className="font-mono text-[11px] font-medium text-[#85746E]">
             {wd}
           </span>
         ))}
@@ -183,10 +183,10 @@ export function DateCalendarPicker({
                 isSelected
                   ? "bg-[#F25C4D] font-semibold text-white shadow-sm"
                   : isPast || disabled
-                    ? "cursor-not-allowed text-[#A8A29E]/55"
+                    ? "cursor-not-allowed text-[#85746E]/55"
                     : isToday
                       ? "border border-[#F25C4D] bg-[#FFF0EC] font-semibold text-[#E8543E] hover:bg-[#F25C4D] hover:text-white"
-                      : "bg-white text-[#1C1917] hover:border hover:border-[#1C1917]"
+                      : "bg-white text-[#4A352E] hover:border hover:border-[#4A352E]"
               }`}
             >
               {cell.getDate()}
@@ -199,7 +199,7 @@ export function DateCalendarPicker({
       {selectedDate && !disabled && (
         <div className="mt-4 space-y-3 border-t border-[#E7E0D8] pt-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#1C1917]">
+            <span className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#4A352E]">
               <Clock className="h-3.5 w-3.5 text-[#F25C4D]" strokeWidth={2} aria-hidden="true" />
               Время на {formatShortRuDate(selectedDate)}
             </span>
@@ -209,7 +209,7 @@ export function DateCalendarPicker({
               value={selectedTime}
               onChange={handleTimeChange}
               placeholder="18:30"
-              className="h-8 w-[68px] rounded-lg border border-[#E7E0D8] bg-white px-2 text-center font-mono text-xs font-medium text-[#1C1917] tabular-nums focus:border-[#F25C4D] focus:outline-none"
+              className="h-8 w-[68px] rounded-lg border border-[#E7E0D8] bg-white px-2 text-center font-mono text-xs font-medium text-[#4A352E] tabular-nums focus:border-[#F25C4D] focus:outline-none"
             />
           </div>
 
@@ -223,8 +223,8 @@ export function DateCalendarPicker({
                   onClick={() => handleTimeChange(t)}
                   className={`rounded-lg border px-2.5 py-1 font-mono text-xs tabular-nums transition-colors ${
                     active
-                      ? "border-[#1C1917] bg-[#1C1917] font-semibold text-white"
-                      : "border-[#E7E0D8] bg-white text-[#57534E] hover:border-[#1C1917] hover:text-[#1C1917]"
+                      ? "border-[#4A352E] bg-[#4A352E] font-semibold text-white"
+                      : "border-[#E7E0D8] bg-white text-[#85746E] hover:border-[#4A352E] hover:text-[#3E2C26]"
                   }`}
                 >
                   {t}

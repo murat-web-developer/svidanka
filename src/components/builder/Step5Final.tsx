@@ -31,10 +31,10 @@ export function Step5Final({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="font-mono text-xs font-medium text-[#78716C] tabular-nums">
+          <span className="font-mono text-xs font-medium text-[#85746E] tabular-nums">
             Шаг 5 из 5
           </span>
-          <h1 className="mt-0.5 font-display text-2xl font-medium tracking-tight text-[#1C1917]">
+          <h1 className="mt-0.5 font-display text-2xl font-medium tracking-tight text-[#4A352E]">
             Итоговый экран
           </h1>
         </div>
@@ -46,7 +46,7 @@ export function Step5Final({
               onTitleChange(DEFAULT_FINAL_TITLE);
               onDescriptionChange(DEFAULT_FINAL_DESCRIPTION);
             }}
-            className="inline-flex items-center gap-1.5 self-start font-sans text-xs font-medium text-[#57534E] transition-colors hover:text-[#1C1917]"
+            className="inline-flex items-center gap-1.5 self-start font-sans text-xs font-medium text-[#85746E] transition-colors hover:text-[#3E2C26]"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Сбросить текст
@@ -59,11 +59,11 @@ export function Step5Final({
           <div className="mb-1.5 flex items-center justify-between">
             <label
               htmlFor="final-title-input"
-              className="font-sans text-sm font-semibold text-[#1C1917]"
+              className="font-sans text-sm font-semibold text-[#4A352E]"
             >
               Радостный заголовок
             </label>
-            <span className="font-mono text-xs text-[#78716C] tabular-nums">
+            <span className="font-mono text-xs text-[#85746E] tabular-nums">
               {finalTitle.length}/80
             </span>
           </div>
@@ -75,7 +75,7 @@ export function Step5Final({
             value={finalTitle}
             onChange={(e) => onTitleChange(e.target.value)}
             placeholder={DEFAULT_FINAL_TITLE}
-            className="h-11 w-full rounded-xl border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#1C1917] placeholder:text-[#78716C] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
+            className="h-11 w-full rounded-xl border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -83,11 +83,11 @@ export function Step5Final({
           <div className="mb-1.5 flex items-center justify-between">
             <label
               htmlFor="final-description-input"
-              className="font-sans text-sm font-semibold text-[#1C1917]"
+              className="font-sans text-sm font-semibold text-[#4A352E]"
             >
               Короткий текст от тебя
             </label>
-            <span className="font-mono text-xs text-[#78716C] tabular-nums">
+            <span className="font-mono text-xs text-[#85746E] tabular-nums">
               {finalDescription.length}/200
             </span>
           </div>
@@ -99,11 +99,11 @@ export function Step5Final({
             value={finalDescription}
             onChange={(e) => onDescriptionChange(e.target.value)}
             placeholder={DEFAULT_FINAL_DESCRIPTION}
-            className="w-full resize-none rounded-2xl border border-[#E7E0D8] bg-[#FAF7F2] px-4 py-3 font-sans text-sm text-[#1C1917] placeholder:text-[#78716C] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
+            className="w-full resize-none rounded-2xl border border-[#E7E0D8] bg-[#FAF7F2] px-4 py-3 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
           />
         </div>
 
-        <p className="rounded-2xl border border-[#E7E0D8] bg-[#FAF7F2] px-4 py-3 font-sans text-xs leading-relaxed text-[#57534E]">
+        <p className="rounded-2xl border border-[#E7E0D8] bg-[#FAF7F2] px-4 py-3 font-sans text-xs leading-relaxed text-[#85746E]">
           Под текстом автоматически появятся две карточки с выбором гостя: дата со временем и выбранный вайб.
         </p>
       </section>

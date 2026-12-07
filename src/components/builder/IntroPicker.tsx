@@ -9,7 +9,7 @@ interface IntroPickerProps {
 }
 
 function IntroMiniVisual({ id, active }: { id: IntroType; active: boolean }) {
-  const accent = active ? "text-[#E8543E]" : "text-[#57534E]";
+  const accent = active ? "text-[#E8543E]" : "text-[#85746E]";
   const trackBg = active ? "bg-[#F25C4D]/15 border-[#F25C4D]/35" : "bg-[#F3EDE4] border-[#E7E0D8]";
 
   switch (id) {
@@ -37,7 +37,7 @@ function IntroMiniVisual({ id, active }: { id: IntroType; active: boolean }) {
     case "letter":
       return (
         <div className={`relative flex h-10 w-full items-end justify-center overflow-hidden rounded-xl border pt-2 ${trackBg}`}>
-          <div className="flex h-7 w-9 items-center justify-center rounded-t-md border border-b-0 border-[#1C1917]/70 bg-[#FFF7ED] shadow-2xs">
+          <div className="flex h-7 w-9 items-center justify-center rounded-t-md border border-b-0 border-[#4A352E]/70 bg-[#FFF7ED] shadow-2xs">
             <Heart className="h-3 w-3 fill-[#E11D48] text-[#E11D48]" aria-hidden="true" />
           </div>
           <div className="pointer-events-none absolute inset-x-4 bottom-0 h-3 rounded-b-sm border-t border-[#4C0519]/40 bg-[#9F1239]/80" />
@@ -47,9 +47,11 @@ function IntroMiniVisual({ id, active }: { id: IntroType; active: boolean }) {
 }
 
 export function IntroPicker({ value, onChange }: IntroPickerProps) {
+  const visibleOptions = INTRO_OPTIONS.filter((opt) => opt.id !== "none");
+
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-      {INTRO_OPTIONS.map((opt) => {
+    <div className="grid grid-cols-3 gap-2.5">
+      {visibleOptions.map((opt) => {
         const active = value === opt.id;
         return (
           <button
@@ -70,10 +72,10 @@ export function IntroPicker({ value, onChange }: IntroPickerProps) {
               </span>
             )}
             <IntroMiniVisual id={opt.id} active={active} />
-            <span className="mt-2 block font-sans text-xs font-semibold leading-tight text-[#1C1917]">
+            <span className="mt-2 block font-sans text-xs font-semibold leading-tight text-[#4A352E]">
               {opt.label}
             </span>
-            <span className="mt-0.5 block font-sans text-[11px] leading-tight text-[#57534E]">
+            <span className="mt-0.5 block font-sans text-[11px] leading-tight text-[#85746E]">
               {opt.hint}
             </span>
           </button>

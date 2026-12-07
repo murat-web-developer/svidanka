@@ -90,7 +90,7 @@ export function VibePicker({ value, onChange }: VibePickerProps) {
                 active ? "bg-[#FFF0EC]" : "bg-white"
               }`}
             >
-              <span className="font-sans text-xs font-medium text-[#1C1917]">
+              <span className="font-sans text-xs font-medium text-[#4A352E]">
                 {t.label}
               </span>
             </div>

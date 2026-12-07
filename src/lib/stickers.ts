@@ -8,6 +8,11 @@ export interface StickerItem {
 }
 
 const DEFAULT_LABELS: Record<string, string> = {
+  "hi.gif": "Привет",
+  "what.gif": "Что?!",
+  "yes.gif": "Да!",
+  "chill.gif": "На чилле",
+  "love.gif": "Любовь",
   "cute-envelope.svg": "Конверт",
   "heart-bounce.svg": "Сердечко",
   "dancing-star.svg": "Звёздочка",
@@ -16,6 +21,11 @@ const DEFAULT_LABELS: Record<string, string> = {
 };
 
 const PREFERRED_ORDER = [
+  "hi.gif",
+  "what.gif",
+  "yes.gif",
+  "chill.gif",
+  "love.gif",
   "cute-envelope.svg",
   "heart-bounce.svg",
   "dancing-star.svg",

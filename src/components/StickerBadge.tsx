@@ -26,7 +26,13 @@ export function StickerBadge({
     return null;
   }
 
-  const sizeClass = size === "lg" ? "h-20 w-20 sm:h-24 sm:w-24 p-2" : "h-15 w-15 p-1.5";
+  const isGif = /\.gif(?:$|\?)/i.test(trimmed);
+
+  const sizeClass = isGif
+    ? "h-44 w-44 sm:h-52 sm:w-52"
+    : size === "lg"
+      ? "h-28 w-28 sm:h-36 sm:w-36"
+      : "h-24 w-24 sm:h-28 sm:w-28";
 
   const reactionAnimate = prefersReducedMotion
     ? { opacity: 1, scale: 1, y: 0, rotate: 0 }
@@ -59,7 +65,7 @@ export function StickerBadge({
             ? { duration: 0.25, ease: "easeOut" }
             : { duration: 0.48, ease: "easeInOut" }
         }
-        className={`flex items-center justify-center overflow-hidden rounded-2xl border ${sizeClass} ${surfaceClassName}`}
+        className={`flex items-center justify-center border-0 bg-transparent shadow-none ${sizeClass}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

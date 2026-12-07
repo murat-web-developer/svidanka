@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'defe364028ec07561d819ff8a415653e1d34f0642980785a40ceb0956ccebac7'>;
+  StorageHashBase<'719514b5b27fabcda84b135d7b3dcb48834423667089ffa2f472b86d417eb81a'>;
 export type ExecutionHash =
   ExecutionHashBase<'496dd2bbdc35fc2146d44c57f7a0d246ea4280a64ac0791c6ef6395d31dbdb37'>;
 export type ProfileHash =
@@ -306,6 +306,7 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 export namespace Models {
   export type public_Invitation = {
     activityOptions: FieldOutputTypes['public']['Invitation']['activityOptions'];
+    activityStickerUrl: FieldOutputTypes['public']['Invitation']['activityStickerUrl'];
     adminToken: FieldOutputTypes['public']['Invitation']['adminToken'];
     chosenActivity: FieldOutputTypes['public']['Invitation']['chosenActivity'];
     chosenDate: FieldOutputTypes['public']['Invitation']['chosenDate'];
@@ -314,6 +315,7 @@ export namespace Models {
     confirmYesLabel: FieldOutputTypes['public']['Invitation']['confirmYesLabel'];
     createdAt: FieldOutputTypes['public']['Invitation']['createdAt'];
     dateOptions: FieldOutputTypes['public']['Invitation']['dateOptions'];
+    dateStickerUrl: FieldOutputTypes['public']['Invitation']['dateStickerUrl'];
     finalDescription: FieldOutputTypes['public']['Invitation']['finalDescription'];
     finalTitle: FieldOutputTypes['public']['Invitation']['finalTitle'];
     guestSlug: FieldOutputTypes['public']['Invitation']['guestSlug'];
@@ -362,6 +364,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/json';
                   readonly codecId: 'pg/json@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly activityStickerUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', '/stickers/chill.gif'>;
+                  };
                   readonly many: false;
                 };
                 readonly adminToken: {
@@ -416,6 +428,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/json';
                   readonly codecId: 'pg/json@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly dateStickerUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', '/stickers/yes.gif'>;
+                  };
                   readonly many: false;
                 };
                 readonly finalDescription: {
@@ -573,6 +595,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
+              readonly activityStickerUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly adminToken: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -608,6 +634,10 @@ type ContractBase = Omit<
               readonly dateOptions: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly dateStickerUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly finalDescription: {
                 readonly nullable: false;
@@ -676,6 +706,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly activityOptions: { readonly column: 'activityOptions' };
+                readonly activityStickerUrl: { readonly column: 'activityStickerUrl' };
                 readonly adminToken: { readonly column: 'adminToken' };
                 readonly chosenActivity: { readonly column: 'chosenActivity' };
                 readonly chosenDate: { readonly column: 'chosenDate' };
@@ -684,6 +715,7 @@ type ContractBase = Omit<
                 readonly confirmYesLabel: { readonly column: 'confirmYesLabel' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly dateOptions: { readonly column: 'dateOptions' };
+                readonly dateStickerUrl: { readonly column: 'dateStickerUrl' };
                 readonly finalDescription: { readonly column: 'finalDescription' };
                 readonly finalTitle: { readonly column: 'finalTitle' };
                 readonly guestSlug: { readonly column: 'guestSlug' };

@@ -22,6 +22,13 @@
                   "kind": "scalar"
                 }
               },
+              "activityStickerUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "adminToken": {
                 "nullable": false,
                 "type": {
@@ -78,6 +85,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "dateStickerUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -189,6 +203,9 @@
                 "activityOptions": {
                   "column": "activityOptions"
                 },
+                "activityStickerUrl": {
+                  "column": "activityStickerUrl"
+                },
                 "adminToken": {
                   "column": "adminToken"
                 },
@@ -212,6 +229,9 @@
                 },
                 "dateOptions": {
                   "column": "dateOptions"
+                },
+                "dateStickerUrl": {
+                  "column": "dateStickerUrl"
                 },
                 "finalDescription": {
                   "column": "finalDescription"
@@ -276,6 +296,15 @@
                   "dataType": "pg/json",
                   "nullable": false
                 },
+                "activityStickerUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "/stickers/chill.gif"
+                  },
+                  "nullable": true
+                },
                 "adminToken": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -326,6 +355,15 @@
                   "codecId": "pg/json@1",
                   "dataType": "pg/json",
                   "nullable": false
+                },
+                "dateStickerUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "/stickers/yes.gif"
+                  },
+                  "nullable": true
                 },
                 "finalDescription": {
                   "codecId": "pg/text@1",
@@ -459,7 +497,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "defe364028ec07561d819ff8a415653e1d34f0642980785a40ceb0956ccebac7"
+    "storageHash": "719514b5b27fabcda84b135d7b3dcb48834423667089ffa2f472b86d417eb81a"
   },
   "execution": {
     "executionHash": "496dd2bbdc35fc2146d44c57f7a0d246ea4280a64ac0791c6ef6395d31dbdb37",

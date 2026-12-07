@@ -26,19 +26,19 @@ export function StepStub({
   return (
     <div className="space-y-6">
       <div>
-        <span className="font-mono text-xs font-medium text-[#78716C] tabular-nums">
+        <span className="font-mono text-xs font-medium text-[#85746E] tabular-nums">
           Шаг {step} из 5
         </span>
-        <h1 className="mt-0.5 font-display text-2xl font-medium tracking-tight text-[#1C1917]">
+        <h1 className="mt-0.5 font-display text-2xl font-medium tracking-tight text-[#4A352E]">
           {title}
         </h1>
       </div>
 
       <section className="rounded-3xl border border-[#E7E0D8] bg-white p-6 sm:p-8">
-        <p className="font-sans text-sm leading-relaxed text-[#57534E]">
+        <p className="font-sans text-sm leading-relaxed text-[#85746E]">
           {description}
         </p>
-        <div className="mt-4 rounded-2xl border border-dashed border-[#D6CDC2] bg-[#FAF7F2] px-4 py-3 font-sans text-xs text-[#78716C]">
+        <div className="mt-4 rounded-2xl border border-dashed border-[#D6CDC2] bg-[#FAF7F2] px-4 py-3 font-sans text-xs text-[#85746E]">
           Настройка этого шага появится в следующей части. Пока используются базовые значения по умолчанию, их можно увидеть в превью телефона.
         </div>
       </section>
@@ -48,7 +48,7 @@ export function StepStub({
           type="button"
           data-testid="step-back-btn"
           onClick={onBack}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#D6CDC2] bg-white px-5 font-sans text-sm font-medium text-[#1C1917] transition-colors hover:border-[#1C1917] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D]"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#D6CDC2] bg-white px-5 font-sans text-sm font-medium text-[#4A352E] transition-colors hover:border-[#4A352E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D]"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           Назад

@@ -13,7 +13,9 @@ model Invitation {
   stickerUrl        String?
   confirmText       String?
   confirmYesLabel   String    @default("Точно иду!")
-  confirmStickerUrl String?
+  confirmStickerUrl  String?
+  dateStickerUrl     String?   @default("/stickers/yes.gif")
+  activityStickerUrl String?   @default("/stickers/chill.gif")
   dateOptions       Json
   activityOptions   Json
   finalTitle        String    @default("Договорились")

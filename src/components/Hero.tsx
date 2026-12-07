@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 import { SmartphoneDemo } from "./SmartphoneDemo";
 
 export function Hero() {
@@ -10,10 +11,10 @@ export function Hero() {
   const [resetSignal] = useState(0);
 
   return (
-    <div className="relative flex flex-col overflow-x-hidden bg-[#FAF7F2] text-[#2E221F]">
+    <div className="relative flex flex-col overflow-x-hidden bg-[#FAF7F2] text-[#4A352E]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#2E221F] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#3E2C26] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
       >
         Перейти к содержимому
       </a>
@@ -23,33 +24,28 @@ export function Hero() {
         <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-4 sm:h-14 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-sans text-base font-semibold tracking-tight text-[#2E221F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D]"
+            className="inline-flex items-center gap-2 font-sans text-base font-semibold tracking-tight text-[#4A352E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D]"
           >
-            <span
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#F25C4D] font-mono text-xs font-semibold text-white"
-              aria-hidden="true"
-            >
-              S
-            </span>
+            <BrandLogo className="h-7 w-7" />
             <span translate="no">Svidanka</span>
           </Link>
 
           <nav aria-label="Основная навигация" className="flex items-center gap-5 font-sans sm:gap-6">
             <a
               href="#how-it-works"
-              className="hidden text-sm font-medium text-[#6B5B56] transition-colors hover:text-[#2E221F] md:inline-block"
+              className="hidden text-sm font-medium text-[#85746E] transition-colors hover:text-[#4A352E] md:inline-block"
             >
               Как это работает
             </a>
             <a
               href="#faq"
-              className="hidden text-sm font-medium text-[#6B5B56] transition-colors hover:text-[#2E221F] md:inline-block"
+              className="hidden text-sm font-medium text-[#85746E] transition-colors hover:text-[#4A352E] md:inline-block"
             >
               Вопросы
             </a>
             <Link
               href="/create"
-              className="inline-flex h-9 items-center justify-center rounded-full bg-[#2E221F] px-4 text-sm font-medium text-white transition-colors hover:bg-[#6B5B56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E221F]"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[#4A352E] px-4 text-sm font-medium text-white transition-colors hover:bg-[#3E2C26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A352E]"
             >
               Создать
             </Link>
@@ -66,12 +62,12 @@ export function Hero() {
           <div className="grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left column: H1, short subtitle, primary CTA */}
             <div className="lg:col-span-7">
-              <h1 className="font-display text-3xl font-normal leading-[1.08] tracking-tight text-[#2E221F] text-balance sm:text-4xl lg:text-[54px]">
-                Приглашение в чат, где кнопку «Нет»{" "}
+              <h1 className="font-display text-3xl font-normal leading-[1.08] tracking-tight text-[#4A352E] text-balance sm:text-4xl lg:text-[54px]">
+                Приглашение в{"\u00A0"}чат, где{"\u00A0"}кнопку «Нет»{" "}
                 <span className="text-[#FF6B5B]">невозможно нажать</span>
               </h1>
 
-              <p className="mt-3 max-w-xl font-sans text-sm leading-snug text-[#6B5B56] sm:mt-5 sm:text-base sm:leading-relaxed lg:text-[17px]">
+              <p className="mt-3 max-w-xl font-sans text-sm leading-snug text-[#85746E] sm:mt-5 sm:text-base sm:leading-relaxed lg:text-[17px]">
                 30 секунд на сборку без регистрации. Кидаешь ссылку в чат — получаешь выбранное время и счётчик попыток нажать «Нет».
               </p>
 

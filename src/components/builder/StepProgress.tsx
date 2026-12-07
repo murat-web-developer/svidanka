@@ -63,8 +63,8 @@ export function StepProgress({
                         isCurrent
                           ? "border-[#F25C4D] bg-[#F25C4D] text-white shadow-sm shadow-[#F25C4D]/25"
                           : isDone
-                            ? "border-[#1C1917] bg-[#1C1917] text-white"
-                            : "border-[#D6CDC2] bg-[#FAF7F2] text-[#57534E] group-hover:border-[#1C1917] group-hover:text-[#1C1917]"
+                            ? "border-[#4A352E] bg-[#4A352E] text-white"
+                            : "border-[#D6CDC2] bg-[#FAF7F2] text-[#85746E] group-hover:border-[#4A352E] group-hover:text-[#3E2C26]"
                       }`}
                     >
                       {isDone ? (
@@ -77,15 +77,15 @@ export function StepProgress({
                     <span
                       className={`hidden font-sans text-xs leading-tight sm:block ${
                         isCurrent
-                          ? "font-semibold text-[#1C1917]"
-                          : "font-medium text-[#57534E] group-hover:text-[#1C1917]"
+                          ? "font-semibold text-[#4A352E]"
+                          : "font-medium text-[#85746E] group-hover:text-[#3E2C26]"
                       }`}
                     >
                       {step.title}
                     </span>
                     <span
                       className={`block font-sans text-[11px] leading-tight sm:hidden ${
-                        isCurrent ? "font-semibold text-[#1C1917]" : "text-[#78716C]"
+                        isCurrent ? "font-semibold text-[#4A352E]" : "text-[#85746E]"
                       }`}
                     >
                       {step.shortTitle}

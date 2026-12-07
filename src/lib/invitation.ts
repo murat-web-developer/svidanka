@@ -41,6 +41,16 @@ export function isSafeStickerUrl(val: string): boolean {
   }
 }
 
+const optionalStickerUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "Путь к стикеру слишком длинный")
+  .refine((val) => val === "" || isSafeStickerUrl(val), {
+    message: "Можно выбрать только стикер из локальной коллекции /stickers/",
+  })
+  .nullable()
+  .optional();
+
 export const slugParamSchema = z.string().regex(/^[A-Za-z0-9_-]{4,64}$/);
 
 export const createInvitationSchema = z.object({
@@ -59,15 +69,9 @@ export const createInvitationSchema = z.object({
     .min(1, "Укажи текст кнопки подтверждения")
     .max(24)
     .default(DEFAULT_CONFIRM_YES_LABEL),
-  confirmStickerUrl: z
-    .string()
-    .trim()
-    .max(500, "Путь к стикеру слишком длинный")
-    .refine((val) => val === "" || isSafeStickerUrl(val), {
-      message: "Можно выбрать только стикер из локальной коллекции /stickers/",
-    })
-    .nullable()
-    .optional(),
+  confirmStickerUrl: optionalStickerUrlSchema,
+  dateStickerUrl: optionalStickerUrlSchema,
+  activityStickerUrl: optionalStickerUrlSchema,
   dateOptions: z
     .array(z.string().trim().min(1).max(48))
     .max(3, "Максимум 3 варианта времени"),
@@ -76,15 +80,7 @@ export const createInvitationSchema = z.object({
     .max(4, "Максимум 4 варианта активности"),
   noBehavior: z.enum(NO_BEHAVIORS),
   theme: z.enum(INVITATION_THEMES),
-  stickerUrl: z
-    .string()
-    .trim()
-    .max(500, "Путь к стикеру слишком длинный")
-    .refine((val) => val === "" || isSafeStickerUrl(val), {
-      message: "Можно выбрать только стикер из локальной коллекции /stickers/",
-    })
-    .nullable()
-    .optional(),
+  stickerUrl: optionalStickerUrlSchema,
   finalTitle: z
     .string()
     .trim()
@@ -314,8 +310,8 @@ export const INTRO_OPTIONS: {
   hint: string;
 }[] = [
   { id: "none", label: "Без вступления", hint: "Сразу вопрос" },
-  { id: "heart", label: "Сердце", hint: "Удерживать 1.5 сек" },
   { id: "fog", label: "Стекло в дымке", hint: "Протереть экран" },
+  { id: "heart", label: "Сердце", hint: "Удерживать 1.5 сек" },
   { id: "letter", label: "Конверт", hint: "Достать записку" },
 ];
 
@@ -324,10 +320,21 @@ export const NO_BEHAVIOR_OPTIONS: {
   label: string;
   hint: string;
 }[] = [
-  { id: "runaway", label: "Убегает", hint: "Отскакивает в сторону" },
-  { id: "shrink", label: "Тает", hint: "Уменьшается после клика" },
-  { id: "multiply", label: "Множит «Да»", hint: "Добавляет кнопки согласия" },
-  { id: "tease", label: "Меняет текст", hint: "Спорит и уворачивается" },
+  {
+    id: "runaway",
+    label: "🏃‍♂️ Убегает и дразнится",
+    hint: "Отскакивает в сторону и меняет текст на смешные фразы",
+  },
+  {
+    id: "shrink",
+    label: "🔍 Тает",
+    hint: "Уменьшается после каждого нажатия, пока не исчезнет",
+  },
+  {
+    id: "multiply",
+    label: "💘 Множит «Да»",
+    hint: "Добавляет новые кнопки согласия",
+  },
 ];
 
 export const THEME_OPTIONS: {
@@ -378,12 +385,12 @@ export const THEME_OPTIONS: {
 ];
 
 export const TEASE_PHRASES = [
-  "Нет",
-  "Точно?",
-  "Подумай ещё",
-  "А если за вкусняшку?",
-  "Ну пожалуйста",
-  "Кнопка «Да» рядом",
+  "Неа 😜",
+  "Мимо! 💨",
+  "Подумай ещё 🥺",
+  "Поймай сначала!",
+  "Ну пожалуйста 🙏",
+  "Кнопка «Да» рядом 💘",
 ];
 
 export interface ThemeStyle {
@@ -419,7 +426,7 @@ export const THEME_STYLES: Record<InvitationTheme, ThemeStyle> = {
     noBtn: "border-white/40 bg-white/20 text-white hover:bg-white/30",
     stickerBg:
       "border-white/50 bg-white/90 shadow-[0_12px_24px_-6px_rgba(180,45,30,0.35),inset_0_2px_4px_rgba(255,255,255,0.9)]",
-    summaryCard: "bg-white text-[#1C1917] border-white shadow-[0_10px_24px_-8px_rgba(160,35,20,0.28)]",
+    summaryCard: "bg-white text-[#4A352E] border-white shadow-[0_10px_24px_-8px_rgba(160,35,20,0.28)]",
     confettiColors: ["#F25C4D", "#FFA07A", "#FFFFFF", "#FDE047"],
   },
   "soft-pink": {
@@ -453,7 +460,7 @@ export const THEME_STYLES: Record<InvitationTheme, ThemeStyle> = {
     yesBtn: "bg-white text-[#EA580C] shadow-[0_8px_20px_-4px_rgba(194,65,12,0.35)]",
     noBtn: "border-white/40 bg-white/20 text-white hover:bg-white/30",
     stickerBg: "border-white/50 bg-white/90 shadow-[0_12px_24px_-6px_rgba(194,65,12,0.3)]",
-    summaryCard: "bg-white text-[#1C1917] border-white shadow-[0_10px_24px_-8px_rgba(194,65,12,0.28)]",
+    summaryCard: "bg-white text-[#4A352E] border-white shadow-[0_10px_24px_-8px_rgba(194,65,12,0.28)]",
     confettiColors: ["#FDE047", "#FB7185", "#F97316", "#FFFFFF"],
   },
   aurora: {
@@ -487,7 +494,7 @@ export const THEME_STYLES: Record<InvitationTheme, ThemeStyle> = {
     yesBtn: "bg-white text-[#7E22CE] shadow-[0_8px_20px_-4px_rgba(107,33,168,0.38)]",
     noBtn: "border-white/35 bg-white/15 text-white hover:bg-white/25",
     stickerBg: "border-white/45 bg-white/90 shadow-[0_12px_24px_-6px_rgba(107,33,168,0.32)]",
-    summaryCard: "bg-white text-[#1C1917] border-white shadow-[0_10px_24px_-8px_rgba(107,33,168,0.32)]",
+    summaryCard: "bg-white text-[#4A352E] border-white shadow-[0_10px_24px_-8px_rgba(107,33,168,0.32)]",
     confettiColors: ["#F472B6", "#C084FC", "#FDE047", "#FFFFFF"],
   },
   berry: {

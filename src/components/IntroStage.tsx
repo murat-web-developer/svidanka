@@ -432,13 +432,13 @@ function LetterIntro({ compact, styles, onComplete }: SubIntroProps) {
             }
           }}
           style={{ transform: `translateY(-${pullY}px)` }}
-          className="relative z-10 mb-7 flex h-28 w-[82%] touch-none cursor-grab flex-col items-center justify-start rounded-2xl border-2 border-[#1C1917] bg-gradient-to-b from-[#FFF7ED] to-[#FFEDD5] px-3 pt-2.5 text-[#1C1917] shadow-[0_10px_24px_-6px_rgba(28,25,23,0.45)] active:cursor-grabbing"
+          className="relative z-10 mb-7 flex h-28 w-[82%] touch-none cursor-grab flex-col items-center justify-start rounded-2xl border-2 border-[#4A352E] bg-gradient-to-b from-[#FFF7ED] to-[#FFEDD5] px-3 pt-2.5 text-[#4A352E] shadow-[0_10px_24px_-6px_rgba(28,25,23,0.45)] active:cursor-grabbing"
           aria-label="Потяни записку вверх, чтобы открыть приглашение"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFE4E6]">
             <Heart className="h-3.5 w-3.5 fill-[#E11D48] text-[#E11D48]" aria-hidden="true" />
           </span>
-          <span className="mt-1 inline-flex items-center gap-1 font-sans text-xs font-semibold text-[#1C1917]">
+          <span className="mt-1 inline-flex items-center gap-1 font-sans text-xs font-semibold text-[#4A352E]">
             <ArrowUp className="h-3 w-3 text-[#E11D48]" strokeWidth={2.4} aria-hidden="true" />
             {pullY > threshold * 0.6 ? "Достаём" : "Потяни вверх"}
           </span>

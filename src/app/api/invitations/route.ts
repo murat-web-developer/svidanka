@@ -33,6 +33,8 @@ export async function POST(request: Request) {
     confirmText,
     confirmYesLabel,
     confirmStickerUrl,
+    dateStickerUrl,
+    activityStickerUrl,
     dateOptions,
     activityOptions,
     noBehavior,
@@ -41,18 +43,21 @@ export async function POST(request: Request) {
     finalTitle,
     finalDescription,
   } = parsed.data;
-  const normalizedStickerUrl =
-    stickerUrl && stickerUrl.trim().length > 0 ? stickerUrl.trim() : null;
-  const normalizedConfirmStickerUrl =
-    confirmStickerUrl === undefined
-      ? normalizedStickerUrl
-      : confirmStickerUrl && confirmStickerUrl.trim().length > 0
-        ? confirmStickerUrl.trim()
-        : null;
+  const normalizeOptionalSticker = (val: string | null | undefined, fallback: string | null) =>
+    val === undefined ? fallback : val && val.trim().length > 0 ? val.trim() : null;
+
+  const normalizedStickerUrl = normalizeOptionalSticker(stickerUrl, null);
+  const normalizedConfirmStickerUrl = normalizeOptionalSticker(confirmStickerUrl, normalizedStickerUrl);
+  const normalizedDateStickerUrl = normalizeOptionalSticker(dateStickerUrl, "/stickers/yes.gif");
+  const normalizedActivityStickerUrl = normalizeOptionalSticker(activityStickerUrl, "/stickers/chill.gif");
 
   if (
-    (normalizedStickerUrl !== null && !isSafeStickerUrl(normalizedStickerUrl)) ||
-    (normalizedConfirmStickerUrl !== null && !isSafeStickerUrl(normalizedConfirmStickerUrl))
+    [
+      normalizedStickerUrl,
+      normalizedConfirmStickerUrl,
+      normalizedDateStickerUrl,
+      normalizedActivityStickerUrl,
+    ].some((url) => url !== null && !isSafeStickerUrl(url))
   ) {
     return Response.json(
       { error: "Стикер может быть только null или локальным путём из /stickers/" },
@@ -75,6 +80,8 @@ export async function POST(request: Request) {
       confirmText: normalizedConfirmText,
       confirmYesLabel,
       confirmStickerUrl: normalizedConfirmStickerUrl,
+      dateStickerUrl: normalizedDateStickerUrl,
+      activityStickerUrl: normalizedActivityStickerUrl,
       noBehavior,
       stickerUrl: normalizedStickerUrl,
       dateOptions,

@@ -32,10 +32,10 @@ export function Step2Confirm({
   return (
     <div className="space-y-6">
       <div>
-        <span className="font-mono text-xs font-medium text-[#78716C] tabular-nums">
+        <span className="font-mono text-xs font-medium text-[#85746E] tabular-nums">
           Шаг 2 из 5
         </span>
-        <h1 className="mt-0.5 font-display text-2xl font-medium tracking-tight text-[#1C1917]">
+        <h1 className="mt-0.5 font-display text-2xl font-medium tracking-tight text-[#4A352E]">
           Повторный вопрос
         </h1>
       </div>
@@ -46,11 +46,11 @@ export function Step2Confirm({
           <div className="mb-1.5 flex items-center justify-between">
             <label
               htmlFor="confirm-text-input"
-              className="font-sans text-sm font-semibold text-[#1C1917]"
+              className="font-sans text-sm font-semibold text-[#4A352E]"
             >
               Текст подтверждения
             </label>
-            <span className="font-mono text-xs text-[#78716C] tabular-nums">
+            <span className="font-mono text-xs text-[#85746E] tabular-nums">
               {confirmText.length}/140
             </span>
           </div>
@@ -62,14 +62,14 @@ export function Step2Confirm({
             value={confirmText}
             onChange={(e) => onChange(e.target.value)}
             placeholder={DEFAULT_CONFIRM_TEXT}
-            className="w-full resize-none rounded-2xl border border-[#E7E0D8] bg-[#FAF7F2] px-4 py-3 font-sans text-sm text-[#1C1917] placeholder:text-[#78716C] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
+            className="w-full resize-none rounded-2xl border border-[#E7E0D8] bg-[#FAF7F2] px-4 py-3 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
           <label
             htmlFor="confirm-yes-label-input"
-            className="mb-1.5 block font-sans text-sm font-semibold text-[#1C1917]"
+            className="mb-1.5 block font-sans text-sm font-semibold text-[#4A352E]"
           >
             Текст кнопки
           </label>
@@ -81,14 +81,14 @@ export function Step2Confirm({
             value={confirmYesLabel}
             onChange={(e) => onYesLabelChange(e.target.value)}
             placeholder={DEFAULT_CONFIRM_YES_LABEL}
-            className="h-10 w-full rounded-xl border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#1C1917] placeholder:text-[#78716C] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
+            className="h-10 w-full rounded-xl border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
           />
         </div>
       </section>
 
       {/* 2. Safe sticker from public/stickers/ */}
       <section className="rounded-3xl border border-[#E7E0D8] bg-white p-5 sm:p-6">
-        <h2 className="mb-3 font-sans text-sm font-semibold text-[#1C1917]">
+        <h2 className="mb-3 font-sans text-sm font-semibold text-[#4A352E]">
           Стикер на экране
         </h2>
         <StickerPicker
