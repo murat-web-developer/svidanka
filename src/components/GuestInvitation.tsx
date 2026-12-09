@@ -405,11 +405,8 @@ export function GuestInvitation({
         ))}
       </div>
 
-      {/* Top spacer for vertical balance */}
-      <div className="hidden sm:block sm:h-3" aria-hidden="true" />
-
       {/* Main centered stage */}
-      <main className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
+      <main className="relative z-10 my-auto flex w-full max-w-xl flex-col items-center text-center">
         {activeStep === "intro" && introType !== "none" && (
           <IntroStage
             introType={introType}
