@@ -376,16 +376,14 @@ export function SmartphoneDemo({
   return (
     <div
       data-testid={isPreview ? "preview-phone" : "demo-phone"}
-      className={`relative mx-auto w-full rounded-[40px] border bg-[#1C1917] p-2 shadow-xl transition-[border-color] duration-300 sm:rounded-[44px] sm:p-2.5 sm:shadow-[0_28px_64px_-20px_rgba(28,25,23,0.28),0_10px_24px_-12px_rgba(28,25,23,0.18)] ${
-        isPreview ? "max-w-[304px] sm:max-w-[314px]" : "max-w-[276px] sm:max-w-[300px]"
-      } ${
+      className={`relative mx-auto w-full max-w-[312px] rounded-[40px] border bg-[#1C1917] p-2 shadow-xl transition-[border-color] duration-300 sm:max-w-[314px] sm:rounded-[44px] sm:p-2.5 sm:shadow-[0_28px_64px_-20px_rgba(28,25,23,0.28),0_10px_24px_-12px_rgba(28,25,23,0.18)] ${
         highlighted
           ? "border-[#F25C4D] ring-4 ring-[#F25C4D]/25"
           : "border-[#292524]"
       }`}
     >
       <div
-        className={`relative flex min-h-[480px] flex-col overflow-hidden rounded-[32px] transition-[background,color] duration-500 sm:aspect-[9/19.5] sm:min-h-[590px] sm:rounded-[35px] ${styles.text}`}
+        className={`relative flex min-h-[580px] flex-col overflow-hidden rounded-[32px] transition-[background,color] duration-500 sm:aspect-[9/19.5] sm:min-h-[590px] sm:rounded-[35px] ${styles.text}`}
         style={{ background: styles.background }}
       >
         {/* Soft highlight sheen (lightweight radial gradient, no GPU blur) */}
@@ -600,10 +598,10 @@ export function SmartphoneDemo({
           {activeScreen === "final" && (
             <motion.div
               key="final"
-              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.22 }}
               className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-6 text-center"
             >
               {isPreview && accepted && previewStage !== "final" ? (
@@ -655,11 +653,13 @@ export function SmartphoneDemo({
                   )}
 
                   <p className={`rounded-full px-3 py-1 font-mono text-[10px] font-medium ${styles.badgeBg}`}>
-                    Ответ принят
+                    {isPreview ? "Ответ принят" : "Демо ответа «Да!»"}
                   </p>
 
                   <h2 className="mt-2.5 font-display text-[20px] font-normal leading-[1.15] tracking-tight break-words">
-                    {formatFinalText(finalTitle || DEFAULT_FINAL_TITLE, displayDate, displayActivity)}
+                    {isPreview
+                      ? formatFinalText(finalTitle || DEFAULT_FINAL_TITLE, displayDate, displayActivity)
+                      : "Так сработает кнопка «Да!»"}
                   </h2>
 
                   <p className={`mt-2 font-sans text-xs leading-relaxed break-words ${styles.mutedText}`}>
@@ -669,7 +669,7 @@ export function SmartphoneDemo({
                           displayDate,
                           displayActivity,
                         )
-                      : "Автор сразу увидит твой ответ и выбранное время на своей странице."}
+                      : "Это демо. В реальном приглашении гость выберет дату и вайб, а ты сразу увидишь его ответ."}
                   </p>
 
                   {/* 2 contrasting rectangular cards */}
@@ -718,10 +718,10 @@ export function SmartphoneDemo({
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.22 }}
-              className="relative z-10 flex flex-1 flex-col px-4 pt-1.5 pb-3 sm:px-5 sm:pt-2 sm:pb-4"
+              className="relative z-10 flex flex-1 flex-col px-5 pt-2.5 pb-4"
             >
               {/* Invitation card meta */}
-              <div className={`flex items-center justify-between border-b pb-2 sm:pb-2.5 ${styles.metaBorder}`}>
+              <div className={`flex items-center justify-between border-b pb-2.5 ${styles.metaBorder}`}>
                 <span className="inline-flex items-center gap-1.5 font-sans text-xs font-medium">
                   <Calendar className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                   {resolvedDateOptions.length > 0 ? displayDate : "Свободная дата"}
@@ -747,7 +747,7 @@ export function SmartphoneDemo({
 
               {/* Sticker badge */}
               {stickerUrl && (
-                <div className="mt-2 flex justify-center sm:mt-3">
+                <div className="mt-3 flex justify-center sm:mt-3.5">
                   <StickerBadge
                     src={stickerUrl}
                     reaction={stickerReaction}
@@ -757,15 +757,15 @@ export function SmartphoneDemo({
               )}
 
               {/* Question */}
-              <div className="mt-2 text-center sm:mt-3">
+              <div className="mt-3 text-center sm:mt-3.5">
                 <h2
                   data-testid="phone-question"
-                  className="font-display text-[18px] font-normal leading-[1.16] tracking-tight break-words sm:text-[20px]"
+                  className="font-display text-[19px] font-normal leading-[1.2] tracking-tight break-words sm:text-[21px]"
                 >
                   {question.trim() || "Напиши свой вопрос..."}
                 </h2>
                 {!isPreview && (
-                  <p className={`mt-1 font-sans text-[11px] leading-snug text-balance sm:mt-1.5 sm:text-[12px] ${styles.mutedText}`}>
+                  <p className={`mt-1.5 font-sans text-[12px] leading-relaxed text-balance ${styles.mutedText}`}>
                     Попробуй нажать «Нет» — кнопка{"\u00A0"}будет{"\u00A0"}убегать.
                   </p>
                 )}
@@ -775,7 +775,7 @@ export function SmartphoneDemo({
               <div
                 ref={playfieldRef}
                 data-testid="demo-playfield"
-                className={`relative mt-3 flex-1 min-h-[144px] overflow-hidden rounded-2xl border p-2.5 sm:mt-4 sm:min-h-[168px] sm:p-3 ${styles.playfield}`}
+                className={`relative mt-4 flex-1 min-h-[215px] overflow-hidden rounded-2xl border p-3 sm:min-h-[225px] sm:p-3.5 ${styles.playfield}`}
               >
                 {extraYesCount > 0 &&
                   MULTIPLY_POSITIONS.slice(0, extraYesCount).map((p, idx) => (

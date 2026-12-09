@@ -105,6 +105,12 @@ export function CreateBuilder({ stickers }: CreateBuilderProps) {
     setError(null);
     setCurrentStep(next);
     setMaxVisitedStep((prev) => (next > prev ? next : prev));
+    if (typeof window !== "undefined") {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
   };
 
   const handleIntroChange = (nextIntro: IntroType) => {

@@ -378,7 +378,7 @@ export function GuestInvitation({
 
   return (
     <div
-      className={`relative flex min-h-dvh w-full flex-col items-center justify-between overflow-hidden px-4 py-8 sm:px-6 ${styles.text}`}
+      className={`relative flex min-h-dvh w-full flex-col items-center justify-between overflow-hidden px-3.5 py-5 sm:px-6 sm:py-8 ${styles.text}`}
       style={{ background: styles.background }}
     >
       {/* Floating ambient particles */}
@@ -409,7 +409,7 @@ export function GuestInvitation({
       <div className="h-4" aria-hidden="true" />
 
       {/* Main centered stage */}
-      <main className="relative z-10 flex w-full max-w-lg flex-col items-center text-center">
+      <main className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
         {activeStep === "intro" && introType !== "none" && (
           <IntroStage
             introType={introType}
@@ -449,7 +449,7 @@ export function GuestInvitation({
             <div
               ref={playfieldRef}
               data-testid="guest-playfield"
-              className={`relative mt-7 flex min-h-[264px] w-full items-center justify-center overflow-hidden rounded-3xl border p-6 sm:min-h-[296px] ${styles.playfield}`}
+              className={`relative mt-6 flex min-h-[340px] w-full items-center justify-center overflow-hidden rounded-3xl border p-6 sm:mt-7 sm:min-h-[380px] ${styles.playfield}`}
             >
               {Array.from({ length: extraYesCount }).map((_, idx) => (
                 <button

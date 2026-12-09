@@ -56,22 +56,23 @@ export function Hero() {
       {/* Main Hero */}
       <section
         id="main-content"
-        className="relative z-10 flex items-center overflow-hidden border-b border-[#E7E0D8] py-4 sm:py-6 lg:min-h-[calc(100svh-56px)] lg:py-4"
+        className="relative z-10 flex items-center overflow-hidden border-b border-[#E7E0D8] py-7 sm:py-8 lg:min-h-[calc(100svh-56px)] lg:py-4"
       >
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left column: H1, short subtitle, primary CTA */}
             <div className="lg:col-span-7">
-              <h1 className="font-display text-3xl font-normal leading-[1.08] tracking-tight text-[#4A352E] text-balance sm:text-4xl lg:text-[54px]">
-                Приглашение в{"\u00A0"}чат, где{"\u00A0"}кнопку «Нет»{" "}
-                <span className="text-[#FF6B5B]">невозможно нажать</span>
+              <h1 className="font-display text-[clamp(23px,7vw,30px)] font-normal leading-[1.08] tracking-tight text-[#4A352E] sm:text-4xl lg:text-[54px]">
+                <span className="block whitespace-nowrap">Приглашение в{"\u00A0"}чат,</span>
+                <span className="block whitespace-nowrap">где{"\u00A0"}кнопку «Нет»</span>
+                <span className="block whitespace-nowrap text-[#FF6B5B]">невозможно нажать</span>
               </h1>
 
-              <p className="mt-3 max-w-xl font-sans text-sm leading-snug text-[#85746E] sm:mt-5 sm:text-base sm:leading-relaxed lg:text-[17px]">
-                30 секунд на сборку без регистрации. Кидаешь ссылку в чат — получаешь выбранное время и счётчик попыток нажать «Нет».
+              <p className="mt-4 max-w-xl font-sans text-[15px] leading-relaxed text-[#85746E] sm:mt-5 sm:text-base lg:text-[17px]">
+                Сборка за 30 секунд без регистрации. Кидаешь ссылку — получаешь дату встречи.
               </p>
 
-              <div className="mt-4 font-sans sm:mt-7">
+              <div className="mt-6 font-sans sm:mt-7">
                 <Link
                   href="/create"
                   data-testid="hero-create-btn"
