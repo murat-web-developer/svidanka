@@ -378,7 +378,7 @@ export function GuestInvitation({
 
   return (
     <div
-      className={`relative flex min-h-dvh w-full flex-col items-center justify-between overflow-hidden px-3.5 py-5 sm:px-6 sm:py-8 ${styles.text}`}
+      className={`relative flex min-h-dvh w-full flex-col items-center justify-between overflow-hidden px-3.5 py-4 sm:px-6 sm:py-7 ${styles.text}`}
       style={{ background: styles.background }}
     >
       {/* Floating ambient particles */}
@@ -406,7 +406,7 @@ export function GuestInvitation({
       </div>
 
       {/* Top spacer for vertical balance */}
-      <div className="h-4" aria-hidden="true" />
+      <div className="hidden sm:block sm:h-3" aria-hidden="true" />
 
       {/* Main centered stage */}
       <main className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
@@ -426,14 +426,14 @@ export function GuestInvitation({
             className="flex w-full flex-col items-center"
           >
             <div
-              className={`mb-5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-sans text-xs font-medium ${styles.badgeBg}`}
+              className={`mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-sans text-xs font-medium sm:mb-4 ${styles.badgeBg}`}
             >
               <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               <span>Приглашение</span>
             </div>
 
             {stickerUrl && (
-              <div className="mb-4 flex justify-center">
+              <div className="mb-2.5 flex justify-center sm:mb-3.5">
                 <StickerBadge
                   src={stickerUrl}
                   reaction={stickerReaction}
@@ -442,14 +442,14 @@ export function GuestInvitation({
               </div>
             )}
 
-            <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-balance sm:text-5xl">
+            <h1 className="font-serif text-[24px] font-semibold leading-[1.15] tracking-tight text-balance sm:text-4xl lg:text-5xl">
               {question}
             </h1>
 
             <div
               ref={playfieldRef}
               data-testid="guest-playfield"
-              className={`relative mt-6 flex min-h-[340px] w-full items-center justify-center overflow-hidden rounded-3xl border p-6 sm:mt-7 sm:min-h-[380px] ${styles.playfield}`}
+              className={`relative mt-4 flex min-h-[250px] w-full items-center justify-center overflow-hidden rounded-3xl border p-5 sm:mt-6 sm:min-h-[300px] sm:p-6 ${styles.playfield}`}
             >
               {Array.from({ length: extraYesCount }).map((_, idx) => (
                 <button
@@ -527,10 +527,10 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className={`w-full rounded-3xl border p-6 text-center sm:p-8 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-5 text-center sm:p-8 ${styles.playfield}`}
           >
             {(confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl) && (
-              <div className="mb-3 flex justify-center">
+              <div className="mb-2.5 flex justify-center sm:mb-3">
                 <StickerBadge
                   src={confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl}
                   reaction="happy"
@@ -539,12 +539,12 @@ export function GuestInvitation({
               </div>
             )}
 
-            <p className="font-serif text-2xl font-semibold leading-snug sm:text-3xl">
+            <p className="font-serif text-[22px] font-semibold leading-snug sm:text-3xl">
               {confirmText}
             </p>
 
             {error && (
-              <p role="alert" className="mt-4 font-sans text-sm opacity-90">
+              <p role="alert" className="mt-3 font-sans text-sm opacity-90 sm:mt-4">
                 {error}
               </p>
             )}
@@ -554,7 +554,7 @@ export function GuestInvitation({
               data-testid="guest-confirm-yes-btn"
               disabled={submitting}
               onClick={handleConfirmYesClick}
-              className={`mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-8 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 ${styles.yesBtn}`}
+              className={`mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-8 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 sm:mt-6 ${styles.yesBtn}`}
             >
               {submitting ? "Сохраняем..." : confirmYesLabel.trim() || DEFAULT_CONFIRM_YES_LABEL}
             </button>
@@ -567,11 +567,11 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className={`w-full rounded-3xl border p-6 text-left sm:p-8 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-5 text-left sm:p-8 ${styles.playfield}`}
           >
             <div className="text-center">
               {(dateStickerUrl !== undefined ? dateStickerUrl : "/stickers/yes.gif") ? (
-                <div className="mb-3 flex justify-center">
+                <div className="mb-2.5 flex justify-center sm:mb-3">
                   <StickerBadge
                     src={dateStickerUrl !== undefined ? dateStickerUrl : "/stickers/yes.gif"}
                     reaction="happy"
@@ -580,17 +580,17 @@ export function GuestInvitation({
                 </div>
               ) : (
                 <div
-                  className={`mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl border ${styles.stickerBg}`}
+                  className={`mx-auto mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-2xl border sm:mb-3 ${styles.stickerBg}`}
                 >
                   <Calendar className="h-4 w-4 text-[#F25C4D]" aria-hidden="true" />
                 </div>
               )}
-              <h1 className="font-serif text-2xl font-semibold sm:text-3xl">
+              <h1 className="font-serif text-[22px] font-semibold sm:text-3xl">
                 Когда встретимся?
               </h1>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-4 sm:mt-6">
               <div className="flex flex-wrap justify-center gap-2">
                 {dateOptions.map((d) => {
                   const active = chosenDate === d && !calendarOpen;
@@ -664,7 +664,7 @@ export function GuestInvitation({
               data-testid="guest-date-next-btn"
               disabled={submitting}
               onClick={handleDateNext}
-              className={`mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 ${styles.yesBtn}`}
+              className={`mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 sm:mt-7 ${styles.yesBtn}`}
             >
               <span>{vibeTiles.length > 0 ? "Дальше" : submitting ? "Сохраняем..." : "Подтвердить"}</span>
             </button>
@@ -677,11 +677,11 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className={`w-full rounded-3xl border p-6 text-left sm:p-8 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-5 text-left sm:p-8 ${styles.playfield}`}
           >
             <div className="text-center">
               {(activityStickerUrl !== undefined ? activityStickerUrl : "/stickers/chill.gif") ? (
-                <div className="mb-3 flex justify-center">
+                <div className="mb-2.5 flex justify-center sm:mb-3">
                   <StickerBadge
                     src={activityStickerUrl !== undefined ? activityStickerUrl : "/stickers/chill.gif"}
                     reaction="happy"
@@ -690,17 +690,17 @@ export function GuestInvitation({
                 </div>
               ) : (
                 <div
-                  className={`mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl border ${styles.stickerBg}`}
+                  className={`mx-auto mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-2xl border sm:mb-3 ${styles.stickerBg}`}
                 >
                   <Sparkles className="h-4 w-4 text-[#F25C4D]" aria-hidden="true" />
                 </div>
               )}
-              <h1 className="font-serif text-2xl font-semibold sm:text-3xl">
+              <h1 className="font-serif text-[22px] font-semibold sm:text-3xl">
                 Что по вайбу?
               </h1>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-4 sm:mt-6">
               {/* 2x2 Vibe tiles with dismiss + custom fallback */}
               {vibeTiles.length > 0 && (
                 <div>
@@ -728,7 +728,7 @@ export function GuestInvitation({
                                 type="button"
                                 data-testid={`activity-chip-${a}`}
                                 onClick={() => setChosenActivity(a)}
-                                className={`flex h-full min-h-[96px] w-full flex-col items-center justify-center gap-2 rounded-2xl border p-3.5 pt-5 text-center transition-colors ${
+                                className={`flex h-full min-h-[82px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 pt-4 text-center transition-colors sm:min-h-[96px] sm:gap-2 sm:p-3.5 sm:pt-5 ${
                                   active ? styles.chipActive : styles.chipIdle
                                 }`}
                               >
@@ -851,7 +851,7 @@ export function GuestInvitation({
               data-testid="confirm-details-btn"
               disabled={submitting}
               onClick={handleConfirmDetails}
-              className={`mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 ${styles.yesBtn}`}
+              className={`mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 sm:mt-7 ${styles.yesBtn}`}
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>{submitting ? "Сохраняем..." : "Подтвердить"}</span>
@@ -861,7 +861,7 @@ export function GuestInvitation({
               type="button"
               disabled={submitting}
               onClick={() => setStep("date")}
-              className={`mt-2.5 inline-flex w-full items-center justify-center py-1.5 font-sans text-xs font-medium transition-opacity hover:opacity-80 ${styles.mutedText}`}
+              className={`mt-2 inline-flex w-full items-center justify-center py-1 font-sans text-xs font-medium transition-opacity hover:opacity-80 sm:mt-2.5 sm:py-1.5 ${styles.mutedText}`}
             >
               Назад к выбору даты
             </button>
@@ -874,10 +874,10 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35 }}
-            className={`w-full rounded-3xl border p-7 text-center sm:p-9 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-5 text-center sm:p-8 ${styles.playfield}`}
           >
             {stickerUrl ? (
-              <div className="mb-3 flex justify-center">
+              <div className="mb-2 flex justify-center sm:mb-3">
                 <StickerBadge
                   src="/stickers/love.gif"
                   reaction="happy"
@@ -886,17 +886,17 @@ export function GuestInvitation({
               </div>
             ) : (
               <div
-                className={`mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl border ${styles.stickerBg}`}
+                className={`mx-auto mb-2.5 inline-flex h-12 w-12 items-center justify-center rounded-2xl border sm:mb-3 ${styles.stickerBg}`}
               >
                 <Heart className="h-6 w-6 fill-[#F25C4D] text-[#F25C4D]" aria-hidden="true" />
               </div>
             )}
 
-            <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">
+            <h1 className="font-serif text-[24px] font-semibold leading-tight sm:text-4xl">
               {formatFinalText(finalTitle || DEFAULT_FINAL_TITLE, chosenDate, chosenActivity)}
             </h1>
 
-            <p className={`mt-2.5 font-sans text-sm leading-relaxed sm:text-base ${styles.mutedText}`}>
+            <p className={`mt-1.5 font-sans text-xs leading-relaxed sm:mt-2.5 sm:text-base ${styles.mutedText}`}>
               {formatFinalText(
                 finalDescription || DEFAULT_FINAL_DESCRIPTION,
                 chosenDate,
@@ -906,13 +906,13 @@ export function GuestInvitation({
 
             {/* 2 contrasting rectangular cards at the bottom */}
             {(chosenDate || chosenVibeParsed) && (
-              <div className="mt-6 grid grid-cols-1 gap-2.5 text-left">
+              <div className="mt-4 grid grid-cols-1 gap-2 text-left sm:mt-6 sm:gap-2.5">
                 {chosenDate && (
                   <div
                     data-testid="final-card-date"
-                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 font-sans ${styles.summaryCard}`}
+                    className={`flex items-center gap-3 rounded-2xl border px-4 py-2.5 font-sans sm:py-3.5 ${styles.summaryCard}`}
                   >
-                    <span className="text-xl leading-none select-none" aria-hidden="true">
+                    <span className="text-lg leading-none select-none sm:text-xl" aria-hidden="true">
                       📅
                     </span>
                     <span className="text-sm font-semibold leading-snug sm:text-base">
@@ -924,9 +924,9 @@ export function GuestInvitation({
                 {chosenVibeParsed && (
                   <div
                     data-testid="final-card-vibe"
-                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 font-sans ${styles.summaryCard}`}
+                    className={`flex items-center gap-3 rounded-2xl border px-4 py-2.5 font-sans sm:py-3.5 ${styles.summaryCard}`}
                   >
-                    <span className="text-xl leading-none select-none" aria-hidden="true">
+                    <span className="text-lg leading-none select-none sm:text-xl" aria-hidden="true">
                       {chosenVibeParsed.emoji}
                     </span>
                     <span className="text-sm font-semibold leading-snug sm:text-base">
@@ -940,7 +940,7 @@ export function GuestInvitation({
             {justAccepted && (
               <div
                 data-testid="save-reminder-banner"
-                className={`mt-5 rounded-2xl border p-4 text-left backdrop-blur-md ${
+                className={`mt-3.5 rounded-2xl border p-3.5 text-left backdrop-blur-md sm:mt-5 sm:p-4 ${
                   theme === "soft-pink"
                     ? "border-[#FDA4AF]/70 bg-white/55 text-[#4C0519]"
                     : "border-white/25 bg-white/15 text-white"
@@ -1001,7 +1001,7 @@ export function GuestInvitation({
       </main>
 
       {/* Bottom delicate watermark */}
-      <footer className="relative z-10 mt-8">
+      <footer className="relative z-10 mt-4 sm:mt-6">
         <Link
           href="/"
           className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 font-sans text-xs opacity-75 backdrop-blur-sm transition-opacity hover:opacity-100 ${styles.metaBorder}`}

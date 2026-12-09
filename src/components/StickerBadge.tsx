@@ -29,10 +29,10 @@ export function StickerBadge({
   const isGif = /\.gif(?:$|\?)/i.test(trimmed);
 
   const sizeClass = isGif
-    ? "h-44 w-44 sm:h-52 sm:w-52"
+    ? "h-[148px] w-[148px] sm:h-[184px] sm:w-[184px]"
     : size === "lg"
-      ? "h-28 w-28 sm:h-36 sm:w-36"
-      : "h-24 w-24 sm:h-28 sm:w-28";
+      ? "h-24 w-24 sm:h-32 sm:w-32"
+      : "h-20 w-20 sm:h-24 sm:w-24";
 
   const reactionAnimate = prefersReducedMotion
     ? { opacity: 1, scale: 1, y: 0, rotate: 0 }

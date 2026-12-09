@@ -67,7 +67,8 @@ export function LandingSections() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <h2 className="font-display text-[28px] font-normal leading-[1.12] tracking-tight text-[#4A352E] text-balance sm:text-[36px]">
-              Как одна ссылка превращает переписку в готовую встречу
+              Как одна ссылка превращает переписку{" "}
+              <span className="text-[#FF6B5B]">в{"\u00A0"}готовую встречу</span>
             </h2>
           </div>
 
