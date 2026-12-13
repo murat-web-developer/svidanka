@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Dela_Gothic_One, Inter } from "next/font/google";
 import localFont from "next/font/local";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import "./globals.css";
 
 const medeoSans = localFont({
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${medeoSans.variable} ${medeoMono.variable} ${delaGothicOne.variable} ${inter.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] font-sans selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]">
+        <ScrollToTop />
         {children}
       </body>
     </html>

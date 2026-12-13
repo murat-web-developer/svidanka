@@ -1,3 +1,9 @@
+import { createHash } from "node:crypto";
+
+export const DEVICE_COOKIE_NAME = "sv_device";
+export const DAILY_CREATION_LIMIT = 3;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
 interface RateEntry {
   count: number;
   resetAt: number;
@@ -11,13 +17,48 @@ const store =
   globalForRateLimit.__svidankaRateLimit ??
   (globalForRateLimit.__svidankaRateLimit = new Map<string, RateEntry>());
 
-function getClientIp(request: Request): string {
+export function getClientIp(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const vercelForwarded = request.headers.get("x-vercel-forwarded-for");
+  if (vercelForwarded) {
+    const first = vercelForwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
     if (first) return first;
   }
-  return request.headers.get("x-real-ip")?.trim() || "local";
+
+  return "local";
+}
+
+export function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+export function parseDeviceCookie(request: Request): string | null {
+  const rawCookie = request.headers.get("cookie");
+  if (!rawCookie) return null;
+  for (const part of rawCookie.split(";")) {
+    const eqIdx = part.indexOf("=");
+    if (eqIdx === -1) continue;
+    const name = part.slice(0, eqIdx).trim();
+    if (name !== DEVICE_COOKIE_NAME) continue;
+    const value = part.slice(eqIdx + 1).trim();
+    if (/^[A-Za-z0-9_-]{12,64}$/.test(value)) {
+      return value;
+    }
+  }
+  return null;
+}
+
+export function buildDeviceCookieHeader(deviceId: string): string {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `${DEVICE_COOKIE_NAME}=${deviceId}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${secure}`;
 }
 
 function getExpectedHost(request: Request): string | null {

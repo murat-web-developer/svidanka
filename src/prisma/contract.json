@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "CreationLimit": {
+      "model": "CreationLimit",
+      "namespace": "public"
+    },
     "Invitation": {
       "model": "Invitation",
       "namespace": "public"
@@ -13,6 +17,60 @@
     "namespaces": {
       "public": {
         "models": {
+          "CreationLimit": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "deviceHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ipHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "deviceHash": {
+                  "column": "deviceHash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ipHash": {
+                  "column": "ipHash"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CreationLimit"
+            }
+          },
           "Invitation": {
             "fields": {
               "activityOptions": {
@@ -289,6 +347,64 @@
       "public": {
         "entries": {
           "table": {
+            "CreationLimit": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "deviceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ipHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "deviceHash",
+                    "createdAt"
+                  ],
+                  "name": "CreationLimit_deviceHash_createdAt_idx_05c14bb3",
+                  "prefix": "CreationLimit_deviceHash_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "ipHash",
+                    "createdAt"
+                  ],
+                  "name": "CreationLimit_ipHash_createdAt_idx_8d6020ac",
+                  "prefix": "CreationLimit_ipHash_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Invitation": {
               "columns": {
                 "activityOptions": {
@@ -497,12 +613,37 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "719514b5b27fabcda84b135d7b3dcb48834423667089ffa2f472b86d417eb81a"
+    "storageHash": "dfac3e5870895bac7ee09a12e1d22f7921507ef1d364da29dc0999697c9f27bc"
   },
   "execution": {
-    "executionHash": "496dd2bbdc35fc2146d44c57f7a0d246ea4280a64ac0791c6ef6395d31dbdb37",
+    "executionHash": "4178959e9403266be960a032f712fb837faaf3f9ef25db3b7146dd04860fbf07",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "CreationLimit",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "CreationLimit",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "timestampNow",

@@ -241,6 +241,12 @@ export function CreateBuilder({ stickers }: CreateBuilderProps) {
         guestSlug: data.guestSlug,
         adminToken: data.adminToken,
       });
+      if (typeof window !== "undefined") {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      }
     } catch {
       setError("Ошибка сети. Проверь подключение и попробуй снова.");
     } finally {

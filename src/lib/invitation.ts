@@ -51,6 +51,9 @@ const optionalStickerUrlSchema = z
   .nullable()
   .optional();
 
+const LINK_PATTERN = /(?:https?:\/\/|t\.me\/|www\.)/i;
+const NO_LINKS_MESSAGE = "Ссылки в тексте запрещены";
+
 export const slugParamSchema = z.string().regex(/^[A-Za-z0-9_-]{4,64}$/);
 
 export const createInvitationSchema = z.object({
@@ -58,11 +61,18 @@ export const createInvitationSchema = z.object({
     .string()
     .trim()
     .min(3, "Напиши вопрос хотя бы из 3 символов")
-    .max(140, "Максимум 140 символов"),
+    .max(140, "Максимум 140 символов")
+    .refine((val) => !LINK_PATTERN.test(val), NO_LINKS_MESSAGE),
   introType: z.enum(INTRO_TYPES).default("none"),
   yesLabel: z.string().trim().min(1, "Укажи текст кнопки «Да»").max(24).default("Да!"),
   noLabel: z.string().trim().min(1, "Укажи текст кнопки «Нет»").max(24).default("Нет"),
-  confirmText: z.string().trim().max(140).nullable().optional(),
+  confirmText: z
+    .string()
+    .trim()
+    .max(140)
+    .refine((val) => !LINK_PATTERN.test(val), NO_LINKS_MESSAGE)
+    .nullable()
+    .optional(),
   confirmYesLabel: z
     .string()
     .trim()
@@ -76,7 +86,14 @@ export const createInvitationSchema = z.object({
     .array(z.string().trim().min(1).max(48))
     .max(3, "Максимум 3 варианта времени"),
   activityOptions: z
-    .array(z.string().trim().min(1).max(40))
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(40)
+        .refine((val) => !LINK_PATTERN.test(val), NO_LINKS_MESSAGE),
+    )
     .max(4, "Максимум 4 варианта активности"),
   noBehavior: z.enum(NO_BEHAVIORS),
   theme: z.enum(INVITATION_THEMES),
@@ -99,7 +116,13 @@ export type CreateInvitationInput = z.infer<typeof createInvitationSchema>;
 
 export const acceptInvitationSchema = z.object({
   chosenDate: z.string().trim().max(48).nullable().optional(),
-  chosenActivity: z.string().trim().max(40).nullable().optional(),
+  chosenActivity: z
+    .string()
+    .trim()
+    .max(40)
+    .refine((val) => !LINK_PATTERN.test(val), NO_LINKS_MESSAGE)
+    .nullable()
+    .optional(),
 });
 
 export interface VibeOption {

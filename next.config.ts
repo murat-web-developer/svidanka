@@ -25,6 +25,10 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: cspHeader },
 ];
 
+const immutableCacheHeaders = [
+  { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
@@ -42,6 +46,14 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/stickers/:path*",
+        headers: immutableCacheHeaders,
+      },
+      {
+        source: "/fonts/:path*",
+        headers: immutableCacheHeaders,
       },
     ];
   },

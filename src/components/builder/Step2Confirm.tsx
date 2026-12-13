@@ -81,7 +81,7 @@ export function Step2Confirm({
             value={confirmYesLabel}
             onChange={(e) => onYesLabelChange(e.target.value)}
             placeholder={DEFAULT_CONFIRM_YES_LABEL}
-            className="h-10 w-full rounded-xl border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
+            className="h-10 w-full rounded-lg border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
           />
         </div>
       </section>

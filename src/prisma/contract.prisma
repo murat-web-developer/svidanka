@@ -27,3 +27,13 @@ model Invitation {
   chosenActivity   String?
   createdAt        DateTime  @default(now()) @onCreate(now())
 }
+
+model CreationLimit {
+  id         String   @id @onCreate(cuid(2))
+  ipHash     String
+  deviceHash String
+  createdAt  DateTime @default(now()) @onCreate(now())
+
+  @@index([ipHash, createdAt])
+  @@index([deviceHash, createdAt])
+}

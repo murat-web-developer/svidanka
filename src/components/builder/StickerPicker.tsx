@@ -127,6 +127,8 @@ export function StickerPicker({ stickers, value, onChange }: StickerPickerProps)
                     <img
                       src={sticker.url}
                       alt={sticker.label}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-contain select-none"
                     />
                   </div>

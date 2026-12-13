@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Calendar, Check, Heart, Plus, RotateCcw, Sparkles } from "lucide-react";
@@ -90,6 +90,7 @@ export function SmartphoneDemo({
   const playfieldRef = useRef<HTMLDivElement>(null);
   const yesBtnRef = useRef<HTMLButtonElement>(null);
   const noBtnRef = useRef<HTMLButtonElement>(null);
+  const noPlaceholderRef = useRef<HTMLSpanElement>(null);
   const reactionTimerRef = useRef<number | null>(null);
   const lastAttemptAtRef = useRef<number>(0);
 
@@ -115,6 +116,7 @@ export function SmartphoneDemo({
   const [introDone, setIntroDone] = useState(introType === "none");
   const [introKey, setIntroKey] = useState(0);
   const [accepted, setAccepted] = useState(false);
+  const [isPositioned, setIsPositioned] = useState(false);
   const [isEscaped, setIsEscaped] = useState(false);
   const [noAttempts, setNoAttempts] = useState(0);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -142,6 +144,7 @@ export function SmartphoneDemo({
   const resetDemo = useCallback(() => {
     lastAttemptAtRef.current = 0;
     setAccepted(false);
+    setIsPositioned(false);
     setIsEscaped(false);
     setNoAttempts(0);
     setPos({ x: 0, y: 0 });
@@ -162,6 +165,7 @@ export function SmartphoneDemo({
   }, [introType]);
 
   useEffect(() => {
+    setIsPositioned(false);
     setIsEscaped(false);
     setNoAttempts(0);
     setPos({ x: 0, y: 0 });
@@ -170,6 +174,8 @@ export function SmartphoneDemo({
 
   useEffect(() => {
     setAccepted(false);
+    setIsPositioned(false);
+    setIsEscaped(false);
   }, [previewStage]);
 
   useEffect(() => {
@@ -372,6 +378,28 @@ export function SmartphoneDemo({
       : !introDone && introType !== "none"
         ? "intro"
         : "question";
+
+  useLayoutEffect(() => {
+    if (activeScreen !== "question" || isNoGone || isEscaped) return;
+    const field = playfieldRef.current;
+    const target = isPositioned ? noPlaceholderRef.current : noBtnRef.current;
+    if (!field || !target) return;
+
+    const measure = () => {
+      const fRect = field.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const nextX = Math.round(tRect.left - fRect.left);
+      const nextY = Math.round(tRect.top - fRect.top);
+      setPos({ x: nextX, y: nextY });
+      if (!isPositioned) {
+        setIsPositioned(true);
+      }
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeScreen, isNoGone, isEscaped, isPositioned, customNoLabel]);
 
   return (
     <div
@@ -675,7 +703,7 @@ export function SmartphoneDemo({
                   {/* 2 contrasting rectangular cards */}
                   <div className="mt-4 grid w-full grid-cols-1 gap-2 text-left">
                     <div
-                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-sans ${styles.summaryCard}`}
+                      className={`flex items-center gap-2.5 rounded-lg border px-3 py-2.5 font-sans ${styles.summaryCard}`}
                     >
                       <span className="text-base leading-none select-none" aria-hidden="true">
                         📅
@@ -684,7 +712,7 @@ export function SmartphoneDemo({
                     </div>
 
                     <div
-                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-sans ${styles.summaryCard}`}
+                      className={`flex items-center gap-2.5 rounded-lg border px-3 py-2.5 font-sans ${styles.summaryCard}`}
                     >
                       <span className="text-base leading-none select-none" aria-hidden="true">
                         {parsedDisplayVibe.emoji}
@@ -775,7 +803,7 @@ export function SmartphoneDemo({
               <div
                 ref={playfieldRef}
                 data-testid="demo-playfield"
-                className={`relative mt-4 flex-1 min-h-[215px] overflow-hidden rounded-2xl border p-3 sm:min-h-[225px] sm:p-3.5 ${styles.playfield}`}
+                className={`relative mt-4 flex-1 min-h-[220px] overflow-hidden rounded-2xl border p-3 sm:min-h-[240px] sm:p-3.5 ${styles.playfield}`}
               >
                 {extraYesCount > 0 &&
                   MULTIPLY_POSITIONS.slice(0, extraYesCount).map((p, idx) => (
@@ -804,44 +832,54 @@ export function SmartphoneDemo({
                     {resolvedYesLabel}
                   </button>
 
-                  {!isEscaped && !isNoGone && (
+                  {isPositioned && !isNoGone && (
+                    <span
+                      ref={noPlaceholderRef}
+                      aria-hidden="true"
+                      className="invisible pointer-events-none inline-flex h-11 min-w-[76px] max-w-[calc(100%-24px)] items-center justify-center whitespace-nowrap rounded-full border px-4 font-sans text-sm font-medium select-none"
+                    >
+                      {customNoLabel.trim() || "Нет"}
+                    </span>
+                  )}
+
+                  {!isNoGone && (
                     <motion.button
                       ref={noBtnRef}
                       type="button"
                       data-testid="demo-no-btn"
-                      animate={{ scale: shrinkScale, opacity: shrinkScale <= 0.1 ? 0 : 1 }}
-                      transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                      initial={false}
+                      animate={{
+                        x: pos.x,
+                        y: pos.y,
+                        scale: shrinkScale,
+                        opacity: shrinkScale <= 0.1 ? 0 : 1,
+                      }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : isEscaped
+                            ? { type: "spring", stiffness: 260, damping: 20 }
+                            : {
+                                x: { duration: 0 },
+                                y: { duration: 0 },
+                                scale: { type: "spring", stiffness: 260, damping: 20 },
+                                opacity: { duration: 0.15 },
+                              }
+                      }
                       onPointerEnter={handleNoPointerEnter}
                       onPointerDown={handleNoPointerDown}
                       onClick={handleNoClick}
+                      style={
+                        isPositioned
+                          ? { position: "absolute", left: 0, top: 0 }
+                          : undefined
+                      }
                       className={`relative z-20 inline-flex h-11 min-w-[76px] max-w-[calc(100%-24px)] items-center justify-center whitespace-nowrap rounded-full border px-4 font-sans text-sm font-medium transition-colors select-none ${styles.noBtn}`}
                     >
                       {resolvedNoLabel}
                     </motion.button>
                   )}
                 </div>
-
-                {isEscaped && !isNoGone && (
-                  <motion.button
-                    ref={noBtnRef}
-                    type="button"
-                    data-testid="demo-no-btn"
-                    initial={false}
-                    animate={{ x: pos.x, y: pos.y }}
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 520, damping: 28, mass: 0.7 }
-                    }
-                    onPointerEnter={handleNoPointerEnter}
-                    onPointerDown={handleNoPointerDown}
-                    onClick={handleNoClick}
-                    style={{ position: "absolute", left: 0, top: 0 }}
-                    className={`z-20 inline-flex h-11 min-w-[76px] max-w-[calc(100%-24px)] items-center justify-center whitespace-nowrap rounded-full border px-4 font-sans text-sm font-medium select-none ${styles.noBtn}`}
-                  >
-                    {resolvedNoLabel}
-                  </motion.button>
-                )}
 
                 <div
                   aria-live="polite"

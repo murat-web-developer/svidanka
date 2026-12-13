@@ -10,6 +10,7 @@ interface StickerBadgeProps {
   reaction?: StickerReaction;
   size?: "sm" | "lg";
   surfaceClassName?: string;
+  loading?: "eager" | "lazy";
 }
 
 export function StickerBadge({
@@ -17,6 +18,7 @@ export function StickerBadge({
   reaction = "idle",
   size = "sm",
   surfaceClassName = "",
+  loading = "eager",
 }: StickerBadgeProps) {
   const prefersReducedMotion = useReducedMotion();
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -72,6 +74,8 @@ export function StickerBadge({
           src={trimmed}
           alt=""
           aria-hidden="true"
+          loading={loading}
+          decoding="async"
           onError={() => setFailedSrc(trimmed)}
           className="h-full w-full object-contain select-none"
         />

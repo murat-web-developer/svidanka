@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'719514b5b27fabcda84b135d7b3dcb48834423667089ffa2f472b86d417eb81a'>;
+  StorageHashBase<'dfac3e5870895bac7ee09a12e1d22f7921507ef1d364da29dc0999697c9f27bc'>;
 export type ExecutionHash =
-  ExecutionHashBase<'496dd2bbdc35fc2146d44c57f7a0d246ea4280a64ac0791c6ef6395d31dbdb37'>;
+  ExecutionHashBase<'4178959e9403266be960a032f712fb837faaf3f9ef25db3b7146dd04860fbf07'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -304,6 +304,13 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_CreationLimit = {
+    createdAt: FieldOutputTypes['public']['CreationLimit']['createdAt'];
+    deviceHash: FieldOutputTypes['public']['CreationLimit']['deviceHash'];
+    id: FieldOutputTypes['public']['CreationLimit']['id'];
+    ipHash: FieldOutputTypes['public']['CreationLimit']['ipHash'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Invitation = {
     activityOptions: FieldOutputTypes['public']['Invitation']['activityOptions'];
     activityStickerUrl: FieldOutputTypes['public']['Invitation']['activityStickerUrl'];
@@ -336,6 +343,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    CreationLimit: Models.public_CreationLimit;
     Invitation: Models.public_Invitation;
   };
 };
@@ -358,6 +366,53 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly CreationLimit: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deviceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ipHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'CreationLimit_deviceHash_createdAt_idx_05c14bb3';
+                  readonly prefix: 'CreationLimit_deviceHash_createdAt_idx';
+                  readonly columns: readonly ['deviceHash', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CreationLimit_ipHash_createdAt_idx_8d6020ac';
+                  readonly prefix: 'CreationLimit_ipHash_createdAt_idx';
+                  readonly columns: readonly ['ipHash', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly Invitation: {
               columns: {
                 readonly activityOptions: {
@@ -580,6 +635,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly CreationLimit: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CreationLimit';
+    };
     readonly Invitation: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Invitation';
@@ -589,6 +648,41 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly CreationLimit: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deviceHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ipHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'CreationLimit';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deviceHash: { readonly column: 'deviceHash' };
+                readonly id: { readonly column: 'id' };
+                readonly ipHash: { readonly column: 'ipHash' };
+              };
+            };
+          };
           readonly Invitation: {
             readonly fields: {
               readonly activityOptions: {
@@ -773,6 +867,26 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'CreationLimit';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CreationLimit';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: {
             readonly id: 'timestampNow';

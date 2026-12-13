@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Calendar, Check, Copy, Heart, Plus, Send, Sparkles, X } from "lucide-react";
 import {
+  DEFAULT_CONFIRM_TEXT,
   DEFAULT_CONFIRM_YES_LABEL,
   DEFAULT_FINAL_DESCRIPTION,
   DEFAULT_FINAL_TITLE,
@@ -91,6 +92,7 @@ export function GuestInvitation({
   const playfieldRef = useRef<HTMLDivElement>(null);
   const yesBtnRef = useRef<HTMLButtonElement>(null);
   const noBtnRef = useRef<HTMLButtonElement>(null);
+  const noPlaceholderRef = useRef<HTMLSpanElement>(null);
   const reactionTimerRef = useRef<number | null>(null);
   const lastAttemptAtRef = useRef<number>(0);
 
@@ -105,6 +107,7 @@ export function GuestInvitation({
   const activeStep: Step = isLockedAccepted ? "accepted" : step;
   const [justAccepted, setJustAccepted] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isPositioned, setIsPositioned] = useState(false);
   const [isEscaped, setIsEscaped] = useState(false);
   const [noAttempts, setNoAttempts] = useState(0);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -315,7 +318,11 @@ export function GuestInvitation({
   const handleYesClick = () => {
     setStickerReaction("happy");
     fireConfetti();
-    proceedAfterYes();
+    if (confirmText && confirmText.trim().length > 0) {
+      setStep("confirm");
+    } else {
+      proceedAfterYes();
+    }
   };
 
   const handleConfirmYesClick = () => {
@@ -356,6 +363,28 @@ export function GuestInvitation({
   const extraYesCount =
     noBehavior === "multiply" ? Math.min(MULTIPLY_POSITIONS.length, noAttempts) : 0;
 
+  useLayoutEffect(() => {
+    if (activeStep !== "question" || isNoGone || isEscaped) return;
+    const field = playfieldRef.current;
+    const target = isPositioned ? noPlaceholderRef.current : noBtnRef.current;
+    if (!field || !target) return;
+
+    const measure = () => {
+      const fRect = field.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const nextX = Math.round(tRect.left - fRect.left);
+      const nextY = Math.round(tRect.top - fRect.top);
+      setPos({ x: nextX, y: nextY });
+      if (!isPositioned) {
+        setIsPositioned(true);
+      }
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeStep, isNoGone, isEscaped, isPositioned, customNoLabel]);
+
   const handleCopyInviteLink = async () => {
     try {
       const url = typeof window !== "undefined" ? window.location.href : "";
@@ -378,7 +407,7 @@ export function GuestInvitation({
 
   return (
     <div
-      className={`relative flex min-h-dvh w-full flex-col items-center justify-between overflow-hidden px-3.5 py-4 sm:px-6 sm:py-7 ${styles.text}`}
+      className={`relative flex min-h-dvh w-full flex-col items-center justify-between overflow-hidden px-4 py-6 sm:px-6 sm:py-8 ${styles.text}`}
       style={{ background: styles.background }}
     >
       {/* Floating ambient particles */}
@@ -439,14 +468,14 @@ export function GuestInvitation({
               </div>
             )}
 
-            <h1 className="font-serif text-[24px] font-semibold leading-[1.15] tracking-tight text-balance sm:text-4xl lg:text-5xl">
+            <h1 className="px-1 font-serif text-[26px] font-semibold leading-[1.18] tracking-tight text-balance sm:text-4xl lg:text-5xl">
               {question}
             </h1>
 
             <div
               ref={playfieldRef}
               data-testid="guest-playfield"
-              className={`relative mt-4 flex min-h-[250px] w-full items-center justify-center overflow-hidden rounded-3xl border p-5 sm:mt-6 sm:min-h-[300px] sm:p-6 ${styles.playfield}`}
+              className={`relative mt-5 flex min-h-[260px] w-full items-center justify-center overflow-hidden rounded-3xl border p-5 sm:mt-6 sm:min-h-[300px] sm:p-6 ${styles.playfield}`}
             >
               {Array.from({ length: extraYesCount }).map((_, idx) => (
                 <button
@@ -473,6 +502,16 @@ export function GuestInvitation({
                   {resolvedYesLabel}
                 </button>
 
+                {isPositioned && !isNoGone && (
+                  <span
+                    ref={noPlaceholderRef}
+                    aria-hidden="true"
+                    className="invisible pointer-events-none min-h-[54px] max-w-[calc(100%-24px)] rounded-full border px-8 py-3.5 text-center font-sans text-lg font-medium leading-tight select-none"
+                  >
+                    {customNoLabel.trim() || "Нет"}
+                  </span>
+                )}
+
                 {!isNoGone && (
                   <motion.button
                     ref={noBtnRef}
@@ -482,19 +521,27 @@ export function GuestInvitation({
                     onPointerDown={handleNoPointerDown}
                     onClick={handleNoClick}
                     aria-hidden={isNoGone}
+                    initial={false}
                     animate={{
-                      x: isEscaped ? pos.x : 0,
-                      y: isEscaped ? pos.y : 0,
+                      x: pos.x,
+                      y: pos.y,
                       scale: shrinkScale,
                       opacity: shrinkScale <= 0.1 ? 0 : 1,
                     }}
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
-                        : { type: "spring", stiffness: 460, damping: 26, mass: 0.75 }
+                        : isEscaped
+                          ? { type: "spring", stiffness: 260, damping: 20 }
+                          : {
+                              x: { duration: 0 },
+                              y: { duration: 0 },
+                              scale: { type: "spring", stiffness: 260, damping: 20 },
+                              opacity: { duration: 0.15 },
+                            }
                     }
                     style={
-                      isEscaped
+                      isPositioned
                         ? {
                             position: "absolute",
                             left: 0,
@@ -524,10 +571,10 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className={`w-full rounded-3xl border p-5 text-center sm:p-8 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-6 text-center sm:p-8 ${styles.playfield}`}
           >
             {(confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl) && (
-              <div className="mb-2.5 flex justify-center sm:mb-3">
+              <div className="mb-3 flex justify-center sm:mb-4">
                 <StickerBadge
                   src={confirmStickerUrl !== undefined ? confirmStickerUrl : stickerUrl}
                   reaction="happy"
@@ -537,7 +584,7 @@ export function GuestInvitation({
             )}
 
             <p className="font-serif text-[22px] font-semibold leading-snug sm:text-3xl">
-              {confirmText}
+              {confirmText?.trim() || DEFAULT_CONFIRM_TEXT}
             </p>
 
             {error && (
@@ -551,7 +598,7 @@ export function GuestInvitation({
               data-testid="guest-confirm-yes-btn"
               disabled={submitting}
               onClick={handleConfirmYesClick}
-              className={`mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-8 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 sm:mt-6 ${styles.yesBtn}`}
+              className={`mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-8 py-3 font-sans text-base font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 ${styles.yesBtn}`}
             >
               {submitting ? "Сохраняем..." : confirmYesLabel.trim() || DEFAULT_CONFIRM_YES_LABEL}
             </button>
@@ -564,7 +611,7 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className={`w-full rounded-3xl border p-5 text-left sm:p-8 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-6 text-left sm:p-8 ${styles.playfield}`}
           >
             <div className="text-center">
               {(dateStickerUrl !== undefined ? dateStickerUrl : "/stickers/yes.gif") ? (
@@ -674,7 +721,7 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className={`w-full rounded-3xl border p-5 text-left sm:p-8 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-6 text-left sm:p-8 ${styles.playfield}`}
           >
             <div className="text-center">
               {(activityStickerUrl !== undefined ? activityStickerUrl : "/stickers/chill.gif") ? (
@@ -703,7 +750,7 @@ export function GuestInvitation({
                 <div>
 
                   {visibleVibeTiles.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-3">
                       <AnimatePresence mode="popLayout">
                         {visibleVibeTiles.map((a) => {
                           const active = chosenActivity === a;
@@ -781,7 +828,7 @@ export function GuestInvitation({
                                 }
                               }}
                               placeholder="Например: Сходим в планетарий…"
-                              className={`min-h-[42px] flex-1 rounded-xl border px-3.5 py-2 font-sans text-sm focus:outline-none ${
+                              className={`min-h-[42px] flex-1 rounded-lg border px-3.5 py-2 font-sans text-sm focus:outline-none ${
                                 theme === "soft-pink"
                                   ? "border-[#FDA4AF] bg-white text-[#4C0519] placeholder:text-[#881337]/50"
                                   : "border-white/25 bg-white/15 text-white placeholder:text-white/60"
@@ -792,7 +839,7 @@ export function GuestInvitation({
                               data-testid="guest-custom-vibe-done-btn"
                               disabled={!customVibeInput.trim()}
                               onClick={handleConfirmCustomVibe}
-                              className={`inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl px-4 font-sans text-sm font-semibold transition-opacity disabled:opacity-50 ${styles.yesBtn}`}
+                              className={`inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-lg px-5 py-2 font-sans text-sm font-semibold transition-opacity disabled:opacity-50 ${styles.yesBtn}`}
                             >
                               Готово
                             </button>
@@ -871,7 +918,7 @@ export function GuestInvitation({
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35 }}
-            className={`w-full rounded-3xl border p-5 text-center sm:p-8 ${styles.playfield}`}
+            className={`w-full rounded-3xl border p-6 text-center sm:p-8 ${styles.playfield}`}
           >
             {stickerUrl ? (
               <div className="mb-2 flex justify-center sm:mb-3">
@@ -958,7 +1005,7 @@ export function GuestInvitation({
                     type="button"
                     data-testid="save-copy-link-btn"
                     onClick={handleCopyInviteLink}
-                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 font-sans text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-5 py-2 font-sans text-xs font-semibold transition-colors ${
                       theme === "soft-pink"
                         ? "bg-[#4C0519] text-white hover:bg-[#881337]"
                         : "bg-white text-[#4A352E] hover:bg-white/90"
@@ -981,7 +1028,7 @@ export function GuestInvitation({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="save-telegram-btn"
-                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 font-sans text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-5 py-2 font-sans text-xs font-semibold transition-colors ${
                       theme === "soft-pink"
                         ? "border-[#FDA4AF] bg-white/80 text-[#4C0519] hover:bg-white"
                         : "border-white/30 bg-white/15 text-white hover:bg-white/25"

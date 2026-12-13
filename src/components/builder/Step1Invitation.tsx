@@ -127,7 +127,7 @@ export function Step1Invitation({
               value={yesLabel}
               onChange={(e) => onYesLabelChange(e.target.value)}
               placeholder="Да!"
-              className="h-10 w-full rounded-xl border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -146,7 +146,7 @@ export function Step1Invitation({
               value={noLabel}
               onChange={(e) => onNoLabelChange(e.target.value)}
               placeholder="Нет"
-              className="h-10 w-full rounded-xl border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-lg border border-[#E7E0D8] bg-[#FAF7F2] px-3.5 font-sans text-sm text-[#4A352E] placeholder:text-[#85746E] transition-colors focus:border-[#F25C4D] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -199,7 +199,7 @@ export function Step1Invitation({
           type="button"
           data-testid="step-next-btn"
           onClick={onNext}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F25C4D] px-6 font-sans text-sm font-semibold text-white shadow-sm shadow-[#F25C4D]/25 transition-colors hover:bg-[#E8543E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D]"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#F25C4D] px-7 font-sans text-sm font-semibold text-white shadow-sm shadow-[#F25C4D]/25 transition-colors hover:bg-[#E8543E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D]"
         >
           Далее
           <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />

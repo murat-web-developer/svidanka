@@ -62,7 +62,7 @@ export function LandingSections() {
       {/* 1. Как это работает */}
       <section
         id="how-it-works"
-        className="relative z-20 scroll-mt-16 border-b border-[#E7E0D8] bg-[#F3EDE4]/75 py-16 sm:py-20"
+        className="relative z-20 scroll-mt-16 border-b border-[#E7E0D8] bg-[#F3EDE4]/75 py-20 sm:py-28"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -72,7 +72,7 @@ export function LandingSections() {
             </h2>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 md:grid-cols-3">
             {HOW_IT_WORKS_STEPS.map((item) => (
               <article
                 key={item.step}
@@ -98,7 +98,7 @@ export function LandingSections() {
       {/* 2. Компактный FAQ */}
       <section
         id="faq"
-        className="scroll-mt-16 border-b border-[#E7E0D8] bg-[#FAF7F2] py-16 sm:py-20"
+        className="scroll-mt-16 border-b border-[#E7E0D8] bg-[#FAF7F2] py-20 sm:py-28"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -107,7 +107,7 @@ export function LandingSections() {
             </h2>
           </div>
 
-          <div className="mt-8 space-y-3">
+          <div className="mt-10 space-y-4 sm:mt-12">
             {FAQ_ITEMS.map((item) => {
               const isOpen = openFaqId === item.id;
               const panelId = `faq-panel-${item.id}`;
@@ -156,7 +156,7 @@ export function LandingSections() {
       </section>
 
       {/* 3. Footer */}
-      <footer className="bg-[#FAF7F2] py-10 sm:py-12">
+      <footer className="bg-[#FAF7F2] py-12 sm:py-16">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex flex-col gap-1.5">
             <Link

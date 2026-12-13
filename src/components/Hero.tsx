@@ -45,7 +45,7 @@ export function Hero() {
             </a>
             <Link
               href="/create"
-              className="inline-flex h-9 items-center justify-center rounded-full bg-[#4A352E] px-4 text-sm font-medium text-white transition-colors hover:bg-[#3E2C26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A352E]"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[#4A352E] px-5 text-sm font-medium text-white transition-colors hover:bg-[#3E2C26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A352E]"
             >
               Создать
             </Link>
@@ -56,10 +56,10 @@ export function Hero() {
       {/* Main Hero */}
       <section
         id="main-content"
-        className="relative z-10 flex items-center overflow-hidden border-b border-[#E7E0D8] py-7 sm:py-8 lg:min-h-[calc(100svh-56px)] lg:py-4"
+        className="relative z-10 flex items-center overflow-hidden border-b border-[#E7E0D8] py-10 sm:py-14 lg:min-h-[calc(100svh-56px)] lg:py-8"
       >
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left column: H1, short subtitle, primary CTA */}
             <div className="lg:col-span-7">
               <h1 className="font-display text-[clamp(23px,7vw,30px)] font-normal leading-[1.08] tracking-tight text-[#4A352E] sm:text-4xl lg:text-[54px]">
@@ -68,15 +68,15 @@ export function Hero() {
                 <span className="block whitespace-nowrap text-[#FF6B5B]">невозможно нажать</span>
               </h1>
 
-              <p className="mt-4 max-w-xl font-sans text-[15px] leading-relaxed text-[#85746E] sm:mt-5 sm:text-base lg:text-[17px]">
-                Сборка за 30 секунд без регистрации. Кидаешь ссылку — получаешь дату встречи.
+              <p className="mt-4 max-w-md font-sans text-[15px] leading-relaxed text-[#85746E] sm:text-base lg:text-[17px]">
+                Собери за 30 секунд и отправь ссылку в чат.
               </p>
 
-              <div className="mt-6 font-sans sm:mt-7">
+              <div className="mt-8 font-sans">
                 <Link
                   href="/create"
                   data-testid="hero-create-btn"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#F25C4D] px-6 text-sm font-medium text-white shadow-sm transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#E8543E] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D] sm:h-12 sm:w-auto sm:px-7 sm:text-[15px] lg:h-13 lg:px-8 lg:text-base"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#F25C4D] px-7 text-sm font-medium text-white shadow-sm transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#E8543E] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C4D] sm:h-12 sm:w-auto sm:px-8 sm:text-[15px] lg:h-13 lg:px-9 lg:text-base"
                 >
                   Создать приглашение
                   <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
